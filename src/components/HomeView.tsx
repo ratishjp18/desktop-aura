@@ -1,22 +1,19 @@
 import React, { useRef, useState } from 'react';
 import {
   Camera,
-  CloudRain,
-  Droplets,
   Play,
   RotateCcw,
-  Wind,
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { SCENE_MAP } from '../shared/constants';
 import { WallpaperCanvas } from './WallpaperCanvas';
+import { QuickControls } from './QuickControls';
 import type { WallpaperEngine } from '../renderer/WallpaperEngine';
 
 export const HomeView: React.FC = () => {
   const {
     config,
     timeOfDay,
-    setEffects,
     setFpsMetric,
     applyWallpaperToDesktop,
     restoreOriginalWallpaper,
@@ -116,69 +113,7 @@ export const HomeView: React.FC = () => {
         </div>
       )}
 
-      {/* Quick Controls */}
-      <div className="acrylic-card rounded-2xl p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-slate-100">Quick Intensity</h3>
-
-        <div className="space-y-2.5">
-          <div className="flex items-center gap-3">
-            <CloudRain className="w-4 h-4 text-sky-400 shrink-0" />
-            <span className="text-xs text-slate-300 w-20">Rain</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={config.effects.rainIntensity}
-              onChange={(e) =>
-                setEffects({ rainIntensity: parseFloat(e.target.value) })
-              }
-              className="aura-slider flex-1"
-            />
-            <span className="text-xs font-mono text-slate-400 w-10 text-right">
-              {Math.round(config.effects.rainIntensity * 100)}%
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Droplets className="w-4 h-4 text-cyan-400 shrink-0" />
-            <span className="text-xs text-slate-300 w-20">Fog</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={config.effects.fogDensity}
-              onChange={(e) =>
-                setEffects({ fogDensity: parseFloat(e.target.value) })
-              }
-              className="aura-slider flex-1"
-            />
-            <span className="text-xs font-mono text-slate-400 w-10 text-right">
-              {Math.round(config.effects.fogDensity * 100)}%
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Wind className="w-4 h-4 text-indigo-400 shrink-0" />
-            <span className="text-xs text-slate-300 w-20">Wind</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={config.effects.windIntensity}
-              onChange={(e) =>
-                setEffects({ windIntensity: parseFloat(e.target.value) })
-              }
-              className="aura-slider flex-1"
-            />
-            <span className="text-xs font-mono text-slate-400 w-10 text-right">
-              {Math.round(config.effects.windIntensity * 100)}%
-            </span>
-          </div>
-        </div>
-      </div>
+      <QuickControls />
     </div>
   );
 };
