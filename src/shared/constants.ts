@@ -429,6 +429,30 @@ export const SCENES: SceneMetadata[] = [
     accentColor: '#60a5fa',
     tags: ['Space', 'Multiverse', 'Timeline'],
   },
+  {
+    id: 'timeline-vortex',
+    name: 'Timeline Vortex',
+    subtitle: 'Timelines spiralling into one point',
+    description:
+      'Teal and magenta strands of light winding into a blazing core.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#22d3ee',
+    tags: ['Space', 'Multiverse', 'Timeline'],
+  },
+  {
+    id: 'timeline-tree',
+    name: 'Tree of Timelines',
+    subtitle: 'A golden trunk of branching realities',
+    description:
+      'A great trunk of golden light splitting into branches, touched with emerald.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#fbbf24',
+    tags: ['Space', 'Multiverse', 'Timeline'],
+  },
 ];
 
 export const SCENE_MAP: Record<SceneId, SceneMetadata> = SCENES.reduce(

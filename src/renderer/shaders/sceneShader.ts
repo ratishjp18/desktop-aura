@@ -252,7 +252,7 @@ export const sceneFragmentShader = /* glsl */ `
       col = renderStardustWaves(vUv, aspectUv, sky);
     } else if (uSceneId == 48) {
       col = renderGoldenNebula(vUv, aspectUv, sky);
-    } else if (uSceneId == 49) {
+    } else if (uSceneId >= 49 && uSceneId <= 51) {
       col = renderMultiverse(vUv, aspectUv, sky);
     }
 

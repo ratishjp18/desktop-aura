@@ -33,7 +33,9 @@ export type SceneId =
   | 'aurora-crown'
   | 'stardust-waves'
   | 'golden-nebula'
-  | 'multiverse-threads';
+  | 'multiverse-threads'
+  | 'timeline-vortex'
+  | 'timeline-tree';
 
 export type SceneCategory = 'planets' | 'nebulas' | 'galaxies' | 'stars' | 'cosmic' | 'custom';
 

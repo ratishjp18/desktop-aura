@@ -42,6 +42,8 @@ const SCENE_GRADIENTS: Record<SceneId, string> = {
   'stardust-waves': 'from-cyan-950 via-fuchsia-950 to-slate-950',
   'golden-nebula': 'from-amber-950 via-orange-900 to-teal-950',
   'multiverse-threads': 'from-slate-950 via-blue-900 to-violet-800',
+  'timeline-vortex': 'from-slate-950 via-cyan-900 to-fuchsia-900',
+  'timeline-tree': 'from-stone-950 via-amber-900 to-emerald-950',
 };
 
 const FILTERS: { id: 'all' | 'favorites' | SceneCategory; label: string }[] = [

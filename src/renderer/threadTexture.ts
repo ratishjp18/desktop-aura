@@ -33,6 +33,28 @@ const BLUE: Palette = {
   accent: [265, 30],
 };
 
+const TEAL: Palette = {
+  sky: '#030a1c',
+  clouds: ['96, 14, 96', '6, 70, 104'],
+  haze: '190, 60, 160',
+  core: '232, 252, 255',
+  knot: '255, 100, 210',
+  crackle: '255, 205, 240',
+  main: [180, 30],
+  accent: [305, 30],
+};
+
+const GOLD: Palette = {
+  sky: '#06100d',
+  clouds: ['90, 52, 6', '6, 70, 52'],
+  haze: '190, 130, 30',
+  core: '255, 246, 214',
+  knot: '90, 235, 170',
+  crackle: '255, 240, 190',
+  main: [34, 18],
+  accent: [130, 36],
+};
+
 interface Branch {
   /** Cubic Bezier control points, as fractions of the picture (y grows downward) */
   path: [Point, Point, Point, Point];
@@ -70,6 +92,36 @@ const MULTIVERSE_RIVER: Branch[] = [
   { path: [[-0.06, 0.4], [0.2, 0.62], [0.33, 0.66], [0.56, 1.08]], spread: [40, 60, 130], strands: 200, strength: 0.8 },
 ];
 
+/** A position given in pixels around a centre, as fractions of the picture */
+function around(cx: number, cy: number, angle: number, radius: number): Point {
+  return [cx + (Math.cos(angle) * radius) / WIDTH, cy + (Math.sin(angle) * radius) / HEIGHT];
+}
+
+/** Arms that wind from beyond the screen into one point */
+function spiral(arms: number, turn: number, reach: number, spread: [number, number, number], count: number): Branch[] {
+  return Array.from({ length: arms }, (_, i): Branch => {
+    const a = (i / arms) * Math.PI * 2 + turn;
+    return {
+      path: [
+        around(0.54, 0.5, a, reach),
+        around(0.54, 0.5, a + 0.6, reach * 0.55),
+        around(0.54, 0.5, a + 1.5, reach * 0.28),
+        around(0.54, 0.5, a + 2.6, 30),
+      ],
+      spread,
+      strands: count,
+      strength: 0.6 + ((i * 3) % 4) * 0.13,
+    };
+  });
+}
+
+const branch = (
+  path: Branch['path'],
+  spread: Branch['spread'],
+  count: number,
+  strength = 0.85
+): Branch => ({ path, spread, strands: count, strength });
+
 interface Composition {
   seed: number;
   palette: Palette;
@@ -92,6 +144,49 @@ const COMPOSITIONS = {
     cores: [
       [0.37, 0.88, 420, 0.6],
       [0.24, 0.56, 260, 0.25],
+    ],
+  },
+  'timeline-vortex': {
+    seed: 23,
+    palette: TEAL,
+    far: spiral(6, 0.5, 1700, [70, 40, 8], 30),
+    near: spiral(7, 0, 1550, [60, 34, 6], 80),
+    river: spiral(2, 0.9, 1500, [150, 80, 22], 90),
+    haze: [0.54, 0.5, 640, 0.55],
+    cores: [
+      [0.54, 0.5, 300, 0.45],
+      [0.54, 0.5, 80, 0.6],
+    ],
+  },
+  'timeline-tree': {
+    seed: 41,
+    palette: GOLD,
+    far: [
+      branch([[0.5, 0.72], [0.34, 0.6], [0.2, 0.7], [-0.05, 0.5]], [20, 30, 40], 30, 0.6),
+      branch([[0.5, 0.72], [0.66, 0.62], [0.82, 0.74], [1.05, 0.56]], [20, 30, 40], 30, 0.6),
+      branch([[0.46, 0.52], [0.4, 0.3], [0.5, 0.14], [0.44, -0.05]], [14, 24, 36], 28, 0.55),
+      branch([[0.58, 0.5], [0.7, 0.34], [0.6, 0.18], [0.7, -0.05]], [14, 24, 36], 28, 0.55),
+    ],
+    near: [
+      branch([[0.5, 0.62], [0.46, 0.42], [0.28, 0.44], [0.2, 0.22]], [50, 30, 22], 90),
+      branch([[0.2, 0.22], [0.15, 0.1], [0.06, 0.14], [-0.05, 0.02]], [22, 30, 46], 60),
+      branch([[0.2, 0.22], [0.23, 0.08], [0.32, 0.08], [0.34, -0.05]], [16, 20, 30], 44),
+      branch([[0.5, 0.62], [0.54, 0.4], [0.72, 0.42], [0.79, 0.2]], [50, 30, 22], 90),
+      branch([[0.79, 0.2], [0.84, 0.08], [0.94, 0.14], [1.05, 0.02]], [22, 30, 46], 60),
+      branch([[0.79, 0.2], [0.76, 0.07], [0.66, 0.08], [0.63, -0.05]], [16, 20, 30], 44),
+      branch([[0.5, 0.6], [0.5, 0.4], [0.47, 0.24], [0.53, -0.05]], [44, 20, 30], 70, 0.8),
+      branch([[0.33, 0.42], [0.22, 0.5], [0.14, 0.34], [-0.05, 0.36]], [14, 22, 36], 44, 0.7),
+      branch([[0.67, 0.4], [0.8, 0.48], [0.86, 0.32], [1.05, 0.36]], [14, 22, 36], 44, 0.7),
+    ],
+    river: [
+      branch([[0.5, 1.1], [0.47, 0.9], [0.52, 0.76], [0.5, 0.58]], [230, 90, 80], 220, 0.42),
+      branch([[0.34, 1.1], [0.5, 0.96], [0.48, 0.8], [0.5, 0.6]], [50, 50, 44], 70, 0.42),
+      branch([[0.68, 1.1], [0.52, 0.96], [0.52, 0.8], [0.5, 0.6]], [50, 50, 44], 70, 0.42),
+    ],
+    haze: [0.5, 0.7, 660, 0.42],
+    cores: [
+      [0.5, 0.63, 300, 0.12],
+      [0.5, 0.95, 260, 0.3],
     ],
   },
 } satisfies Record<string, Composition>;

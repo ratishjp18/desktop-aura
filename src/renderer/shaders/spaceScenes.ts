@@ -1056,7 +1056,7 @@ export const spaceScenesShader = /* glsl */ `
     return tone(col);
   }
 
-  // --- Scene 49: Multiverse Threads ---
+  // --- Scenes 49-51: Multiverse Threads, Timeline Vortex, Tree of Timelines ---
   // The strands are painted once into uThreadTex (see threadTexture.ts)
   vec3 renderMultiverse(vec2 uv, vec2 aspectUv, vec3 sky) {
     // fill the screen without stretching the 16:9 picture
