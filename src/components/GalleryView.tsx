@@ -25,7 +25,10 @@ const SCENE_GRADIENTS: Record<SceneId, string> = {
 };
 
 export const GalleryView: React.FC = () => {
-  const { config, setScene, updateConfig } = useAppStore();
+  const { config, updateConfig } = useAppStore();
+
+  // A Gallery pick goes to every monitor, replacing choices made on the Displays page
+  const pickScene = (activeSceneId: SceneId) => updateConfig({ activeSceneId, displayScenes: {} });
   const [filter, setFilter] = useState<'all' | 'space' | 'custom'>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previews = useMemo(() => getScenePreviewThumbnails(), []);
@@ -37,7 +40,7 @@ export const GalleryView: React.FC = () => {
     if (window.weatherAura?.selectCustomImage) {
       const dataUrl = await window.weatherAura.selectCustomImage();
       if (dataUrl) {
-        updateConfig({ customImagePath: dataUrl, activeSceneId: 'custom-image' });
+        updateConfig({ customImagePath: dataUrl, activeSceneId: 'custom-image', displayScenes: {} });
       }
     } else {
       fileInputRef.current?.click();
@@ -53,6 +56,7 @@ export const GalleryView: React.FC = () => {
         updateConfig({
           customImagePath: reader.result,
           activeSceneId: 'custom-image',
+          displayScenes: {},
         });
       }
     };
@@ -116,7 +120,7 @@ export const GalleryView: React.FC = () => {
             <button
               key={scene.id}
               type="button"
-              onClick={() => setScene(scene.id)}
+              onClick={() => pickScene(scene.id)}
               className={`text-left rounded-2xl overflow-hidden border transition-all group ${
                 isActive
                   ? 'border-sky-400 ring-2 ring-sky-400/25 bg-slate-900/90'

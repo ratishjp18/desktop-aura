@@ -7,11 +7,16 @@ import type { SceneId } from '../shared/types';
 export const DisplaysView: React.FC = () => {
   const { displays, config, updateConfig, setDisplays } = useAppStore();
 
-  const handleDisplaySceneChange = (displayId: number, sceneId: SceneId) => {
-    const nextDisplayScenes = { ...config.displayScenes, [displayId]: sceneId };
+  // An empty choice removes the override, so the monitor follows the Gallery again
+  const handleDisplaySceneChange = (displayId: number, choice: SceneId | '') => {
+    const nextDisplayScenes = { ...config.displayScenes };
+    if (choice) nextDisplayScenes[displayId] = choice;
+    else delete nextDisplayScenes[displayId];
     updateConfig({ displayScenes: nextDisplayScenes });
     setDisplays(
-      displays.map((d) => (d.id === displayId ? { ...d, sceneId } : d))
+      displays.map((d) =>
+        d.id === displayId ? { ...d, sceneId: choice || config.activeSceneId } : d
+      )
     );
   };
 
@@ -26,7 +31,7 @@ export const DisplaysView: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {displays.map((d) => {
-          const assigned = config.displayScenes[d.id] ?? config.activeSceneId;
+          const assigned = config.displayScenes[d.id] ?? '';
           return (
             <div
               key={d.id}
@@ -61,10 +66,11 @@ export const DisplaysView: React.FC = () => {
                 <select
                   value={assigned}
                   onChange={(e) =>
-                    handleDisplaySceneChange(d.id, e.target.value as SceneId)
+                    handleDisplaySceneChange(d.id, e.target.value as SceneId | '')
                   }
                   className="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/[0.1] text-xs text-slate-100 focus:outline-none focus:border-sky-400"
                 >
+                  <option value="">Same as Gallery</option>
                   {SCENES.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
