@@ -7,26 +7,8 @@ import type {
 } from '../shared/types';
 import { getTimePalette } from '../services/weatherMapping';
 import { sceneVertexShader, sceneFragmentShader } from './shaders/sceneShader';
+import { SCENE_INDEX_MAP } from './sceneIndex';
 import { rainGlassVertexShader, rainGlassFragmentShader } from './shaders/rainGlassShader';
-
-const SCENE_INDEX_MAP: Record<SceneId, number> = {
-  'custom-image': 9,
-  'aurora-borealis': 10,
-  'cosmic-nebula': 13,
-  'saturn-rings': 17,
-  'solar-eclipse': 18,
-  'galaxy-spiral': 19,
-  'binary-sun-planet': 20,
-  'ice-moon-europa': 21,
-  'andromeda-core': 22,
-  'black-hole-accretion': 23,
-  'blood-moon-eclipse': 25,
-  'quasar-jet': 26,
-  'exoplanet-ring-moon': 27,
-  'supernova-remnant': 28,
-  'planetary-alignment': 29,
-  'pulsar-magnetosphere': 30,
-};
 
 export class WallpaperEngine {
   private renderer: THREE.WebGLRenderer;
@@ -117,12 +99,12 @@ export class WallpaperEngine {
     this.sceneMaterial = new THREE.ShaderMaterial({
       vertexShader: sceneVertexShader,
       fragmentShader: sceneFragmentShader,
+      defines: { SCENE_ID: SCENE_INDEX_MAP['galaxy-spiral'] },
       depthWrite: false,
       depthTest: false,
       uniforms: {
         uTime: { value: 0 },
         uResolution: { value: new THREE.Vector2(1280, 720) },
-        uSceneId: { value: 0 },
         uCustomTex: { value: null },
         uHasCustomTex: { value: 0 },
         uSkyTop: { value: this.currentSkyTop.clone() },
@@ -190,7 +172,10 @@ export class WallpaperEngine {
   }
 
   public setScene(sceneId: SceneId): void {
-    this.sceneMaterial.uniforms.uSceneId.value = SCENE_INDEX_MAP[sceneId] ?? 0;
+    const id = SCENE_INDEX_MAP[sceneId] ?? SCENE_INDEX_MAP['galaxy-spiral'];
+    if (this.sceneMaterial.defines.SCENE_ID === id) return;
+    this.sceneMaterial.defines.SCENE_ID = id;
+    this.sceneMaterial.needsUpdate = true;
   }
 
   public setEffects(effects: EffectSettings): void {

@@ -1,27 +1,8 @@
 import * as THREE from 'three';
 import { SCENES } from '../shared/constants';
-import type { SceneId } from '../shared/types';
 import { getTimePalette } from '../services/weatherMapping';
+import { SCENE_INDEX_MAP } from './sceneIndex';
 import { sceneFragmentShader, sceneVertexShader } from './shaders/sceneShader';
-
-const SCENE_INDEX_MAP: Record<SceneId, number> = {
-  'custom-image': 9,
-  'aurora-borealis': 10,
-  'cosmic-nebula': 13,
-  'saturn-rings': 17,
-  'solar-eclipse': 18,
-  'galaxy-spiral': 19,
-  'binary-sun-planet': 20,
-  'ice-moon-europa': 21,
-  'andromeda-core': 22,
-  'black-hole-accretion': 23,
-  'blood-moon-eclipse': 25,
-  'quasar-jet': 26,
-  'exoplanet-ring-moon': 27,
-  'supernova-remnant': 28,
-  'planetary-alignment': 29,
-  'pulsar-magnetosphere': 30,
-};
 
 let cachedPreviews: Record<string, string> | null = null;
 
@@ -56,10 +37,10 @@ export function getScenePreviewThumbnails(): Record<string, string> {
       fragmentShader: sceneFragmentShader,
       depthWrite: false,
       depthTest: false,
+      defines: { SCENE_ID: 0 },
       uniforms: {
         uTime: { value: 4.5 },
         uResolution: { value: new THREE.Vector2(width, height) },
-        uSceneId: { value: 0 },
         uCustomTex: { value: null },
         uHasCustomTex: { value: 0 },
         uSkyTop: { value: new THREE.Vector3(0.02, 0.04, 0.1) },
@@ -85,7 +66,8 @@ export function getScenePreviewThumbnails(): Record<string, string> {
     for (const meta of SCENES) {
       if (meta.id === 'custom-image') continue;
       const pal = getTimePalette(meta.recommendedTimeOfDay ?? 'night');
-      mat.uniforms.uSceneId.value = SCENE_INDEX_MAP[meta.id] ?? 0;
+      mat.defines.SCENE_ID = SCENE_INDEX_MAP[meta.id];
+      mat.needsUpdate = true;
       mat.uniforms.uSkyTop.value.set(...pal.skyTop);
       mat.uniforms.uSkyHorizon.value.set(...pal.skyHorizon);
       mat.uniforms.uAmbientTint.value.set(...pal.ambientTint);

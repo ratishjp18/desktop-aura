@@ -13,7 +13,9 @@ export const sceneFragmentShader = /* glsl */ `
 
   uniform float uTime;
   uniform vec2 uResolution;
-  uniform int uSceneId;
+  // One program per scene (SCENE_ID define): compiling all of them together is
+  // slow enough to crash the graphics driver
+  #define uSceneId SCENE_ID
   uniform sampler2D uCustomTex;
   uniform float uHasCustomTex;
 
