@@ -25,6 +25,7 @@ export class WallpaperEngine {
   private customTexture: THREE.Texture | null = null;
   private currentCustomImagePath: string | null = null;
   private disposed = false;
+  private fadeImage: HTMLImageElement | null = null;
   private readonly noiseTexture = createNoiseTexture();
 
   private rafId: number | null = null;
@@ -178,8 +179,35 @@ export class WallpaperEngine {
   public setScene(sceneId: SceneId): void {
     const id = SCENE_INDEX_MAP[sceneId] ?? SCENE_INDEX_MAP['galaxy-spiral'];
     if (this.sceneMaterial.defines.SCENE_ID === id) return;
+    this.fadeFromCurrentFrame();
     this.sceneMaterial.defines.SCENE_ID = id;
     this.sceneMaterial.needsUpdate = true;
+  }
+
+  /** Holds the old picture over the canvas and fades it away once the new one is drawn. */
+  private fadeFromCurrentFrame(): void {
+    const canvas = this.renderer.domElement;
+    const parent = canvas.parentElement;
+    if (!parent || this.elapsedTime === 0) return;
+
+    this.fadeImage?.remove();
+    const image = document.createElement('img');
+    image.src = canvas.toDataURL('image/jpeg', 0.92);
+    image.alt = '';
+    image.style.cssText =
+      'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity 900ms ease';
+    canvas.after(image);
+    this.fadeImage = image;
+
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (this.disposed) return;
+        // Draw now, so the new scene is ready even while the wallpaper is paused
+        this.renderFrame(0);
+        image.style.opacity = '0';
+        window.setTimeout(() => image.remove(), 1000);
+      })
+    );
   }
 
   public setEffects(effects: EffectSettings): void {
@@ -420,6 +448,7 @@ export class WallpaperEngine {
 
   public dispose(): void {
     this.disposed = true;
+    this.fadeImage?.remove();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
