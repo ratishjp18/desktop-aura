@@ -26,8 +26,6 @@ const ControlPanelApp: React.FC = () => {
     config,
     hydrateFromElectron,
     tickClock,
-    stepRandomWeather,
-    stepCinematicMode,
     setMetrics,
     setScene,
   } = useAppStore();
@@ -58,19 +56,6 @@ const ControlPanelApp: React.FC = () => {
       clearInterval(metricsTimer);
     };
   }, [hydrateFromElectron, tickClock, setMetrics]);
-
-  // Random & Cinematic mode timers
-  useEffect(() => {
-    if (config.weatherMode === 'random') {
-      const id = setInterval(() => stepRandomWeather(), 90 * 1000);
-      return () => clearInterval(id);
-    }
-    if (config.weatherMode === 'cinematic') {
-      const id = setInterval(() => stepCinematicMode(), 18 * 1000);
-      return () => clearInterval(id);
-    }
-    return undefined;
-  }, [config.weatherMode, stepRandomWeather, stepCinematicMode]);
 
   // Favourites slideshow timer
   useEffect(() => {
