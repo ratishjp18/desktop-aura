@@ -20,7 +20,7 @@ export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab, metrics } = useAppStore();
 
   return (
-    <aside className="w-60 shrink-0 border-r border-white/[0.07] bg-[#0d1320]/75 backdrop-blur-xl p-3 flex flex-col justify-between">
+    <aside className="w-60 shrink-0 border-r border-white/[0.07] bg-[#150f26]/75 backdrop-blur-xl p-3 flex flex-col justify-between">
       <nav className="space-y-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

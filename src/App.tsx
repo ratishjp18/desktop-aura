@@ -91,7 +91,7 @@ const ControlPanelApp: React.FC = () => {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-gradient-to-br from-[#080d16] via-[#0c1322] to-[#08101c] text-slate-100 overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-gradient-to-br from-[#0d0919] via-[#160f29] to-[#120b21] text-slate-100 overflow-hidden">
       <TitleBar />
       <div className="flex flex-1 min-h-0">
         <Sidebar />

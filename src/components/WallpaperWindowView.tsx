@@ -44,7 +44,7 @@ export const WallpaperWindowView: React.FC = () => {
     config.activeSceneId;
 
   return (
-    <div className="w-screen h-screen bg-[#050811] overflow-hidden">
+    <div className="w-screen h-screen bg-[#090614] overflow-hidden">
       <WallpaperCanvas
         sceneId={sceneId}
         customImagePath={config.customImagePath}

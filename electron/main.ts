@@ -119,7 +119,7 @@ function createMainWindow(): void {
     minWidth: 980,
     minHeight: 640,
     frame: false,
-    backgroundColor: '#0b0f17',
+    backgroundColor: '#0f0a1a',
     icon: windowIcon && !windowIcon.isEmpty() ? windowIcon : iconPath || undefined,
     show: !configStore.get().startMinimized,
     webPreferences: {
@@ -175,7 +175,7 @@ function createOrAttachWallpaperWindows(): { attached: boolean; status: string }
         resizable: false,
         movable: false,
         show: true,
-        backgroundColor: '#050811',
+        backgroundColor: '#090614',
         webPreferences: {
           preload: path.join(__dirname, 'preload.js'),
           contextIsolation: true,

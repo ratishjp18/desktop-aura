@@ -7,7 +7,7 @@ export const TitleBar: React.FC = () => {
   const [isMaximized, setIsMaximized] = useState(false);
 
   return (
-    <header className="titlebar-drag h-11 pl-4 pr-0 flex items-center justify-between border-b border-white/[0.07] bg-[#0b101b]/90 select-none shrink-0">
+    <header className="titlebar-drag h-11 pl-4 pr-0 flex items-center justify-between border-b border-white/[0.07] bg-[#120d20]/90 select-none shrink-0">
       <div className="flex items-center gap-2.5">
         <img src={logo} alt="" className="w-5 h-5" />
         <span className="text-sm font-semibold tracking-tight text-slate-100">
