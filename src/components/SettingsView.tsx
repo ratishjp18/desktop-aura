@@ -99,7 +99,7 @@ export const SettingsView: React.FC = () => {
       <div className="acrylic-card rounded-2xl p-4 flex items-start gap-3">
         <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
         <div className="text-xs text-slate-400 leading-relaxed">
-          <strong className="text-slate-200">Weather Aura v1.0.0</strong> — Open-source
+          <strong className="text-slate-200">Weather Aura v1.1.0</strong> — Open-source
           Windows live wallpaper powered by Three.js, custom GLSL procedural shaders,
           Open-Meteo weather data, and Windows WorkerW desktop integration. Licensed
           under MIT.
