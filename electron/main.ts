@@ -41,20 +41,18 @@ let failedAttachTicks = 0;
 let displayChangeTimer: NodeJS.Timeout | null = null;
 const reloadHistory = new WeakMap<BrowserWindow, number[]>();
 
-function getIconPath(preferIco = false): string {
-  const candidates = preferIco
-    ? [
-        path.join(__dirname, '../../assets/icon.ico'),
-        path.join(__dirname, '../../build/icon.ico'),
-        path.join(__dirname, '../../assets/icon.png'),
-        path.join(process.resourcesPath, 'assets/icon.png'),
-        path.join(__dirname, '../../build/icon.png'),
-      ]
-    : [
-        path.join(__dirname, '../../assets/icon.png'),
-        path.join(process.resourcesPath, 'assets/icon.png'),
-        path.join(__dirname, '../../build/icon.png'),
-      ];
+const MAX_IMAGE_EDGE = 3840;
+const MAX_RAW_IMAGE_BYTES = 8 * 1024 * 1024;
+
+process.on('uncaughtException', (err) => log('Uncaught exception in main process', err));
+process.on('unhandledRejection', (reason) => log('Unhandled rejection in main process', reason));
+
+function getIconPath(): string {
+  const candidates = [
+    path.join(__dirname, '../../assets/icon.png'),
+    path.join(process.resourcesPath, 'assets/icon.png'),
+    path.join(__dirname, '../../build/icon.png'),
+  ];
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
   }
@@ -313,6 +311,31 @@ function createTray(): void {
   tray.on('double-click', () => createMainWindow());
 }
 
+/** Large photos are downscaled: the data URL is stored in the config and sent to every window. */
+function readImageAsDataUrl(filePath: string): string {
+  const ext = path.extname(filePath).slice(1).toLowerCase() || 'png';
+  const bytes = fs.statSync(filePath).size;
+  const image = nativeImage.createFromPath(filePath); // PNG and JPEG only
+
+  if (!image.isEmpty()) {
+    const { width, height } = image.getSize();
+    const scale = MAX_IMAGE_EDGE / Math.max(width, height);
+    if (scale < 1 || bytes > MAX_RAW_IMAGE_BYTES) {
+      const resized = image.resize({
+        width: Math.round(width * Math.min(1, scale)),
+        height: Math.round(height * Math.min(1, scale)),
+        quality: 'best',
+      });
+      return `data:image/jpeg;base64,${resized.toJPEG(90).toString('base64')}`;
+    }
+  } else if (bytes > MAX_RAW_IMAGE_BYTES) {
+    throw new Error('This image is too large. Use a PNG or JPEG, or a file under 8 MB.');
+  }
+
+  const mime = ext === 'jpg' ? 'jpeg' : ext;
+  return `data:image/${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
+}
+
 function setupIpc(): void {
   ipcMain.handle('config:get', () => configStore.get());
 
@@ -350,10 +373,16 @@ function setupIpc(): void {
       ],
     });
     if (result.canceled || result.filePaths.length === 0) return null;
-    const filePath = result.filePaths[0];
-    const ext = path.extname(filePath).slice(1).toLowerCase() || 'png';
-    const data = fs.readFileSync(filePath);
-    return `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${data.toString('base64')}`;
+    try {
+      return readImageAsDataUrl(result.filePaths[0]);
+    } catch (err) {
+      log('Could not import image', err);
+      dialog.showErrorBox(
+        'Could not import image',
+        err instanceof Error ? err.message : 'The file could not be read.'
+      );
+      return null;
+    }
   });
 
   ipcMain.handle('wallpaper:save-screenshot', async (_e, dataUrl: string) => {

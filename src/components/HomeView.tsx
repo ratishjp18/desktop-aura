@@ -36,16 +36,21 @@ export const HomeView: React.FC = () => {
 
   const handleScreenshot = async () => {
     if (!engineRef.current) return;
-    const dataUrl = engineRef.current.captureScreenshot();
-    if (window.weatherAura?.saveScreenshot) {
-      const saved = await window.weatherAura.saveScreenshot(dataUrl);
-      setScreenshotNote(saved ? `Saved to ${saved}` : 'Screenshot saved');
-    } else {
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `weather-aura-${config.activeSceneId}.png`;
-      a.click();
-      setScreenshotNote('Screenshot downloaded');
+    try {
+      const dataUrl = engineRef.current.captureScreenshot();
+      if (window.weatherAura?.saveScreenshot) {
+        const saved = await window.weatherAura.saveScreenshot(dataUrl);
+        setScreenshotNote(saved ? `Saved to ${saved}` : 'Screenshot saved');
+      } else {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `weather-aura-${config.activeSceneId}.png`;
+        a.click();
+        setScreenshotNote('Screenshot downloaded');
+      }
+    } catch (err) {
+      console.error('Screenshot failed', err);
+      setScreenshotNote('Screenshot could not be saved');
     }
     setTimeout(() => setScreenshotNote(null), 3500);
   };
