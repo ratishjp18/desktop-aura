@@ -155,6 +155,7 @@ export interface PerformanceSettings {
   pauseOnDisplayOff: boolean;
   pauseWhenCovered: boolean;
   lowPowerMode: boolean;
+  lowerFpsOnBattery: boolean;
 }
 
 export interface AppConfig {
@@ -163,6 +164,8 @@ export interface AppConfig {
   /** Every imported image; customImagePath is the one in use */
   customImages: string[];
   favorites: SceneId[];
+  /** Raised when a default changes and saved settings need updating once */
+  settingsVersion: number;
   weatherMode: WeatherMode;
   manualCondition: WeatherCondition;
   manualTimeOfDay: TimeOfDayPhase;

@@ -212,6 +212,20 @@ export function refreshOriginalDesktopWallpaper(): void {
   }
 }
 
+/** Windows' own screens. They fill the monitor briefly, but the wallpaper should keep moving. */
+const SHELL_WINDOW_CLASSES = new Set([
+  'Progman',
+  'WorkerW',
+  'Shell_TrayWnd',
+  'Shell_SecondaryTrayWnd',
+  'NotifyIconOverflowWindow',
+  'XamlExplorerHostIslandWindow', // Alt+Tab and Task View on Windows 11
+  'MultitaskingViewFrame', // Alt+Tab and Task View on Windows 10
+  'TaskSwitcherWnd',
+  'ForegroundStaging', // shown for a moment while switching windows
+  'Windows.UI.Core.CoreWindow', // Start, Search and notification panels
+]);
+
 /**
  * Detects whether the current foreground window covers an entire monitor (fullscreen app/game).
  */
@@ -229,15 +243,7 @@ export function isForegroundFullscreen(
   const clsLen = api.GetClassNameW(fg, clsBuf, 64);
   if (clsLen > 0) {
     const className = clsBuf.toString('utf16le', 0, clsLen * 2);
-    if (
-      className === 'Progman' ||
-      className === 'WorkerW' ||
-      className === 'Shell_TrayWnd' ||
-      className === 'Shell_SecondaryTrayWnd' ||
-      className === 'NotifyIconOverflowWindow'
-    ) {
-      return false;
-    }
+    if (SHELL_WINDOW_CLASSES.has(className)) return false;
   }
 
   const rectBuf = Buffer.alloc(16);

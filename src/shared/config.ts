@@ -41,6 +41,9 @@ export function normalizeConfig(raw: unknown): AppConfig {
     performance.targetFps = d.performance.targetFps;
   }
 
+  // Settings saved before version 2 get the new pause-when-covered default once
+  if (isObject(raw) && !parsed.settingsVersion) performance.pauseWhenCovered = true;
+
   const current = typeof parsed.customImagePath === 'string' ? parsed.customImagePath : null;
   const customImages = (Array.isArray(parsed.customImages) ? parsed.customImages : []).filter(
     (image) => typeof image === 'string'
@@ -68,6 +71,7 @@ export function normalizeConfig(raw: unknown): AppConfig {
     customImagePath: current,
     customImages: customImages.slice(0, MAX_CUSTOM_IMAGES),
     favorites: (Array.isArray(parsed.favorites) ? parsed.favorites : []).filter(isScene),
+    settingsVersion: d.settingsVersion,
     manualCondition: has(WEATHER_CONDITION_LABELS, parsed.manualCondition)
       ? parsed.manualCondition!
       : d.manualCondition,

@@ -469,10 +469,11 @@ function setupBackgroundMonitors(): void {
     if (config.performance.pauseOnDisplayOff && displayLockedOrOff) {
       reason = 'Display off or locked';
     } else if (
-      (config.performance.pauseOnFullscreen || config.performance.pauseOnGames) &&
+      (config.performance.pauseOnFullscreen ||
+        config.performance.pauseOnGames ||
+        config.performance.pauseWhenCovered) &&
       wallpaperWindows.size > 0
     ) {
-      const displays = getDisplayInfos(config);
       const ownHwnds = [
         ...(mainWindow && !mainWindow.isDestroyed()
           ? [Number(mainWindow.getNativeWindowHandle().readBigUInt64LE(0))]
@@ -481,8 +482,23 @@ function setupBackgroundMonitors(): void {
           .filter((w) => !w.isDestroyed())
           .map((w) => Number(w.getNativeWindowHandle().readBigUInt64LE(0))),
       ];
-      if (isForegroundFullscreen(displays, ownHwnds)) {
+      // Window positions come back in physical pixels, Electron reports scaled ones
+      const physical = (area: Electron.Rectangle) => ({
+        bounds: screen.dipToScreenRect(null, area),
+      });
+      const monitors = screen.getAllDisplays();
+      const { pauseOnFullscreen, pauseOnGames, pauseWhenCovered } = config.performance;
+      if (
+        (pauseOnFullscreen || pauseOnGames) &&
+        isForegroundFullscreen(monitors.map((d) => physical(d.bounds)), ownHwnds)
+      ) {
         reason = 'Fullscreen application active';
+      } else if (
+        pauseWhenCovered &&
+        // A maximised window fills the work area (the screen without the taskbar)
+        isForegroundFullscreen(monitors.map((d) => physical(d.workArea)), ownHwnds)
+      ) {
+        reason = 'Desktop covered by a window';
       }
     }
 

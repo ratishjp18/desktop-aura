@@ -84,14 +84,21 @@ describe('normalizeConfig', () => {
   });
 });
 
-describe('favourites and custom images', () => {
+describe('favourites, custom images and pause settings', () => {
   it('keeps only favourites that still exist', () => {
     const config = normalizeConfig({ favorites: ['wormhole', 'rainy-metropolitan', 5] });
     expect(config.favorites).toEqual(['wormhole']);
   });
 
   it('adds the image already in use to the image list', () => {
-    const config = normalizeConfig({ customImagePath: 'data:a' });
+    const config = normalizeConfig({ customImagePath: 'data:a', settingsVersion: 2 });
     expect(config.customImages).toEqual(['data:a']);
+  });
+
+  it('turns on pause-when-covered once for older settings, then respects the choice', () => {
+    const old = normalizeConfig({ performance: { pauseWhenCovered: false } });
+    expect(old.performance.pauseWhenCovered).toBe(true);
+    const chosen = normalizeConfig({ ...old, performance: { ...old.performance, pauseWhenCovered: false } });
+    expect(chosen.performance.pauseWhenCovered).toBe(false);
   });
 });
