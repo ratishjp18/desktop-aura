@@ -7,6 +7,8 @@ import type {
   WeatherCondition,
 } from './types';
 
+export const MAX_CUSTOM_IMAGES = 6;
+
 export const SCENES: SceneMetadata[] = [
   {
     id: 'custom-image',
@@ -446,6 +448,7 @@ export const DEFAULT_EFFECTS: EffectSettings = {
 export const DEFAULT_CONFIG: AppConfig = {
   activeSceneId: 'galaxy-spiral',
   customImagePath: null,
+  customImages: [],
   favorites: [],
   weatherMode: 'manual',
   manualCondition: 'rain',

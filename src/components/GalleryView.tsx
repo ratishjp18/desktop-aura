@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Check, ListMusic, Search, Star, Upload } from 'lucide-react';
-import { SCENES, SCENE_MAP } from '../shared/constants';
+import { Check, ListMusic, Search, Star, Trash2, Upload } from 'lucide-react';
+import { MAX_CUSTOM_IMAGES, SCENES, SCENE_MAP } from '../shared/constants';
 import { useAppStore } from '../store/useAppStore';
 import type { SceneCategory, SceneId, SceneMetadata } from '../shared/types';
 import { getScenePreviewThumbnails } from '../renderer/scenePreviewCache';
@@ -61,7 +61,7 @@ interface CardProps {
   badge: string;
   active: boolean;
   onPick: () => void;
-  action?: { label: string; icon: React.ReactNode; onClick: () => void };
+  action: { label: string; icon: React.ReactNode; onClick: () => void };
 }
 
 const WallpaperCard: React.FC<CardProps> = (card) => (
@@ -99,17 +99,15 @@ const WallpaperCard: React.FC<CardProps> = (card) => (
       </div>
     </button>
     {/* A sibling of the card button, because buttons cannot be nested */}
-    {card.action && (
-      <button
-        type="button"
-        aria-label={card.action.label}
-        title={card.action.label}
-        onClick={card.action.onClick}
-        className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/55 text-slate-200 hover:bg-black/80"
-      >
-        {card.action.icon}
-      </button>
-    )}
+    <button
+      type="button"
+      aria-label={card.action.label}
+      title={card.action.label}
+      onClick={card.action.onClick}
+      className="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-black/55 text-slate-200 hover:bg-black/80"
+    >
+      {card.action.icon}
+    </button>
   </div>
 );
 
@@ -119,12 +117,33 @@ export const GalleryView: React.FC = () => {
   const [query, setQuery] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previews = useMemo(() => getScenePreviewThumbnails(), []);
-  const { favorites } = config;
+  const { favorites, customImages } = config;
 
   // A Gallery pick goes to every monitor, replacing choices made on the Displays page
   const pickScene = (activeSceneId: SceneId) => updateConfig({ activeSceneId, displayScenes: {} });
-  const addImage = (customImagePath: string) =>
-    updateConfig({ customImagePath, activeSceneId: 'custom-image', displayScenes: {} });
+  const pickImage = (customImagePath: string, images = customImages) =>
+    updateConfig({
+      customImagePath,
+      customImages: images,
+      activeSceneId: 'custom-image',
+      displayScenes: {},
+    });
+
+  const addImage = (image: string) =>
+    pickImage(image, [image, ...customImages.filter((i) => i !== image)].slice(0, MAX_CUSTOM_IMAGES));
+
+  const removeImage = (image: string) => {
+    const rest = customImages.filter((i) => i !== image);
+    const wasShown = config.customImagePath === image;
+    updateConfig({
+      customImages: rest,
+      customImagePath: wasShown ? (rest[0] ?? null) : config.customImagePath,
+      // With no image left there is nothing to show for the custom wallpaper
+      ...(rest.length === 0 && config.activeSceneId === 'custom-image'
+        ? { activeSceneId: 'galaxy-spiral' as SceneId }
+        : {}),
+    });
+  };
 
   const toggleFavorite = (id: SceneId) =>
     updateConfig({
@@ -199,6 +218,7 @@ export const GalleryView: React.FC = () => {
           <button
             type="button"
             onClick={() => void handleUploadCustom()}
+            title={`Keeps your last ${MAX_CUSTOM_IMAGES} images`}
             className="px-3.5 py-2 rounded-xl text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 transition-colors flex items-center gap-1.5"
           >
             <Upload className="w-3.5 h-3.5" />
@@ -225,29 +245,36 @@ export const GalleryView: React.FC = () => {
         ))}
       </div>
 
-      {scenes.length === 0 && !showImages && (
+      {scenes.length === 0 && !(showImages && customImages.length > 0) && (
         <p className="text-xs text-slate-400 py-8 text-center">
           {words
             ? 'Nothing matches that search.'
             : filter === 'favorites'
               ? 'No favourites yet. Click the star on a wallpaper to add it.'
-              : 'Nothing here yet.'}
+              : 'No images yet. Use Import Custom Image to add one.'}
         </p>
       )}
 
       {/* Scene Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {showImages && (
-          <WallpaperCard
-            title={SCENE_MAP['custom-image'].name}
-            description={SCENE_MAP['custom-image'].description}
-            image={config.customImagePath ?? undefined}
-            gradient={SCENE_GRADIENTS['custom-image']}
-            badge="custom"
-            active={config.activeSceneId === 'custom-image'}
-            onPick={() => pickScene('custom-image')}
-          />
-        )}
+        {showImages &&
+          customImages.map((image, index) => (
+            <WallpaperCard
+              key={image}
+              title={`My Image ${index + 1}`}
+              description="Your own picture with live glass rain and weather."
+              image={image}
+              gradient={SCENE_GRADIENTS['custom-image']}
+              badge="custom"
+              active={config.activeSceneId === 'custom-image' && config.customImagePath === image}
+              onPick={() => pickImage(image)}
+              action={{
+                label: 'Remove image',
+                icon: <Trash2 className="w-3.5 h-3.5" />,
+                onClick: () => removeImage(image),
+              }}
+            />
+          ))}
         {scenes.map((scene) => {
           const favorite = favorites.includes(scene.id);
           return (

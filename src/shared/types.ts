@@ -165,6 +165,8 @@ export interface PlaylistItem {
 export interface AppConfig {
   activeSceneId: SceneId;
   customImagePath: string | null;
+  /** Every imported image; customImagePath is the one in use */
+  customImages: string[];
   favorites: SceneId[];
   weatherMode: WeatherMode;
   manualCondition: WeatherCondition;

@@ -84,9 +84,14 @@ describe('normalizeConfig', () => {
   });
 });
 
-describe('favourites', () => {
+describe('favourites and custom images', () => {
   it('keeps only favourites that still exist', () => {
     const config = normalizeConfig({ favorites: ['wormhole', 'rainy-metropolitan', 5] });
     expect(config.favorites).toEqual(['wormhole']);
+  });
+
+  it('adds the image already in use to the image list', () => {
+    const config = normalizeConfig({ customImagePath: 'data:a' });
+    expect(config.customImages).toEqual(['data:a']);
   });
 });

@@ -1,5 +1,6 @@
 import {
   DEFAULT_CONFIG,
+  MAX_CUSTOM_IMAGES,
   SCENE_MAP,
   TIME_OF_DAY_LABELS,
   WEATHER_CONDITION_LABELS,
@@ -40,6 +41,12 @@ export function normalizeConfig(raw: unknown): AppConfig {
     performance.targetFps = d.performance.targetFps;
   }
 
+  const current = typeof parsed.customImagePath === 'string' ? parsed.customImagePath : null;
+  const customImages = (Array.isArray(parsed.customImages) ? parsed.customImages : []).filter(
+    (image) => typeof image === 'string'
+  );
+  if (current && !customImages.includes(current)) customImages.unshift(current);
+
   const playlist = (Array.isArray(parsed.playlist) ? parsed.playlist : []).filter(
     (item) => isScene(item?.sceneId) && Number.isFinite(item.durationMinutes)
   );
@@ -62,8 +69,8 @@ export function normalizeConfig(raw: unknown): AppConfig {
     ...d,
     ...parsed,
     activeSceneId: isScene(parsed.activeSceneId) ? parsed.activeSceneId : d.activeSceneId,
-    customImagePath:
-      typeof parsed.customImagePath === 'string' ? parsed.customImagePath : null,
+    customImagePath: current,
+    customImages: customImages.slice(0, MAX_CUSTOM_IMAGES),
     favorites: (Array.isArray(parsed.favorites) ? parsed.favorites : []).filter(isScene),
     manualCondition: has(WEATHER_CONDITION_LABELS, parsed.manualCondition)
       ? parsed.manualCondition!
