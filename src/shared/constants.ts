@@ -15,7 +15,7 @@ export const SCENES: SceneMetadata[] = [
     name: 'Custom User Wallpaper',
     subtitle: 'Your own image with live glass rain & weather',
     description:
-      'Upload any photo or artwork and layer Weather Aura’s real-time raindrop refraction, fog, snow, and lighting on top.',
+      'Upload any photo or artwork and layer Desktop Aura’s real-time raindrop refraction, fog, snow, and lighting on top.',
     category: 'custom',
     defaultWeather: 'rain',
     accentColor: '#38bdf8',

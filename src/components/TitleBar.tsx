@@ -33,7 +33,7 @@ export const TitleBar: React.FC = () => {
           />
         </svg>
         <span className="text-sm font-semibold tracking-tight text-slate-100">
-          Weather Aura
+          Desktop Aura
         </span>
         <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-400 border border-white/[0.06]">
           {config.wallpaperApplied
@@ -47,7 +47,7 @@ export const TitleBar: React.FC = () => {
       <div className="titlebar-no-drag flex items-stretch h-full">
         <button
           type="button"
-          onClick={() => window.weatherAura?.minimizeWindow()}
+          onClick={() => window.desktopAura?.minimizeWindow()}
           className="w-[46px] h-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
           title="Minimize"
           aria-label="Minimize"
@@ -60,7 +60,7 @@ export const TitleBar: React.FC = () => {
           type="button"
           onClick={() => {
             setIsMaximized((prev) => !prev);
-            window.weatherAura?.maximizeWindow();
+            window.desktopAura?.maximizeWindow();
           }}
           className="w-[46px] h-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
           title={isMaximized ? 'Restore' : 'Maximize'}
@@ -99,7 +99,7 @@ export const TitleBar: React.FC = () => {
         </button>
         <button
           type="button"
-          onClick={() => window.weatherAura?.closeWindow()}
+          onClick={() => window.desktopAura?.closeWindow()}
           className="w-[46px] h-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-[#c42b1c] transition-colors"
           title="Hide to Tray"
           aria-label="Hide to Tray"

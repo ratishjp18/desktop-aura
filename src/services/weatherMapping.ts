@@ -7,7 +7,7 @@ import type {
 import { DEFAULT_EFFECTS } from '../shared/constants';
 
 /**
- * Maps Open-Meteo WMO weather interpretation codes to Weather Aura conditions.
+ * Maps Open-Meteo WMO weather interpretation codes to Desktop Aura conditions.
  * Reference: https://open-meteo.com/en/docs
  */
 export function mapWmoCodeToCondition(code: number): WeatherCondition {

@@ -1,6 +1,6 @@
 # Asset & Open-Source Attribution
 
-Weather Aura uses **100% original procedural GLSL shaders** for all built-in scenes, sky gradients, clouds, lightning, snow, fog, and glass raindrops. No unauthorized copyrighted wallpaper collections or third-party stock media are bundled.
+Desktop Aura uses **100% original procedural GLSL shaders** for all built-in space scenes, sky gradients, clouds, lightning, snow, fog, and glass raindrops. No unauthorized copyrighted wallpaper collections or third-party stock media are bundled.
 
 ## Weather Data
 - **Open-Meteo API** (`https://open-meteo.com/` & `https://geocoding-api.open-meteo.com/`): Free, open-source weather and geocoding API used for real-time weather conditions, sunrise/sunset times, and city search.
@@ -18,4 +18,4 @@ Weather Aura uses **100% original procedural GLSL shaders** for all built-in sce
 - **electron-builder** (MIT)
 
 ## Custom Application Icon
-- Original Weather Aura vector & raster icon created specifically for this repository under the MIT License.
+- Original Desktop Aura vector & raster icon created specifically for this repository under the MIT License.

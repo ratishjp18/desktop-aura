@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { AppConfig, WallpaperStateSnapshot } from '../src/shared/types';
 
-contextBridge.exposeInMainWorld('weatherAura', {
+contextBridge.exposeInMainWorld('desktopAura', {
   getConfig: () => ipcRenderer.invoke('config:get'),
   saveConfig: (config: AppConfig) => ipcRenderer.invoke('config:save', config),
   getDisplays: () => ipcRenderer.invoke('displays:get'),

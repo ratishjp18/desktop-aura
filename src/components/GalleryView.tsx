@@ -168,8 +168,8 @@ export const GalleryView: React.FC = () => {
   const showImages = (filter === 'all' || filter === 'custom') && matches(SCENE_MAP['custom-image']);
 
   const handleUploadCustom = async () => {
-    if (window.weatherAura?.selectCustomImage) {
-      const dataUrl = await window.weatherAura.selectCustomImage();
+    if (window.desktopAura?.selectCustomImage) {
+      const dataUrl = await window.desktopAura.selectCustomImage();
       if (dataUrl) addImage(dataUrl);
     } else {
       fileInputRef.current?.click();

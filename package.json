@@ -1,9 +1,9 @@
 {
-  "name": "weather-aura",
+  "name": "desktop-aura",
   "version": "1.1.0",
-  "description": "A living Windows desktop window that responds to real-world weather, time of day, and seasonal changes.",
+  "description": "Live space and cosmic wallpapers for Windows, with real-time weather effects.",
   "main": "dist-electron/electron/main.js",
-  "author": "Weather Aura Contributors",
+  "author": "Desktop Aura Contributors",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
@@ -46,8 +46,8 @@
     "esbuild": "^0.25.12"
   },
   "build": {
-    "appId": "com.weatheraura.app",
-    "productName": "Weather Aura",
+    "appId": "com.desktopaura.app",
+    "productName": "Desktop Aura",
     "directories": {
       "output": "release",
       "buildResources": "build"

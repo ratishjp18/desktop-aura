@@ -38,13 +38,13 @@ export const HomeView: React.FC = () => {
     if (!engineRef.current) return;
     try {
       const dataUrl = engineRef.current.captureScreenshot();
-      if (window.weatherAura?.saveScreenshot) {
-        const saved = await window.weatherAura.saveScreenshot(dataUrl);
+      if (window.desktopAura?.saveScreenshot) {
+        const saved = await window.desktopAura.saveScreenshot(dataUrl);
         setScreenshotNote(saved ? `Saved to ${saved}` : 'Screenshot saved');
       } else {
         const a = document.createElement('a');
         a.href = dataUrl;
-        a.download = `weather-aura-${config.activeSceneId}.png`;
+        a.download = `desktop-aura-${config.activeSceneId}.png`;
         a.click();
         setScreenshotNote('Screenshot downloaded');
       }

@@ -19,7 +19,7 @@ export const WallpaperWindowView: React.FC = () => {
     void hydrateFromElectron();
     const clockTimer = setInterval(() => tickClock(), 15000);
 
-    const unsubState = window.weatherAura?.onStateUpdate((snapshot) => {
+    const unsubState = window.desktopAura?.onStateUpdate((snapshot) => {
       if (snapshot.config) {
         useAppStore.setState({ config: snapshot.config });
       }
@@ -28,7 +28,7 @@ export const WallpaperWindowView: React.FC = () => {
       }
     });
 
-    const unsubPause = window.weatherAura?.onPauseChanged((isPaused) => {
+    const unsubPause = window.desktopAura?.onPauseChanged((isPaused) => {
       setPaused(isPaused);
     });
 

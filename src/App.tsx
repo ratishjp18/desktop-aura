@@ -42,8 +42,8 @@ const ControlPanelApp: React.FC = () => {
     // Poll Electron metrics gently every 4 seconds only while Control Panel is visible
     const metricsTimer = setInterval(async () => {
       if (document.hidden) return;
-      if (window.weatherAura?.getMetrics) {
-        const m = await window.weatherAura.getMetrics();
+      if (window.desktopAura?.getMetrics) {
+        const m = await window.desktopAura.getMetrics();
         setMetrics({
           appMemoryMb: m.appMemoryMb,
           gpuMemoryMb: m.gpuMemoryMb,
