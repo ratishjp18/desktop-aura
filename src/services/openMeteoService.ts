@@ -38,7 +38,7 @@ export async function searchCities(query: string): Promise<CitySearchResult[]> {
     trimmed
   )}&count=8&language=en&format=json`;
 
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
   if (!res.ok) {
     throw new Error(`City search failed (${res.status})`);
   }
@@ -80,7 +80,7 @@ export async function fetchCurrentWeather(
   });
 
   const url = `https://api.open-meteo.com/v1/forecast?${params.toString()}`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
   if (!res.ok) {
     throw new Error(`Open-Meteo request failed (${res.status})`);
   }

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAppStore } from './store/useAppStore';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { TitleBar } from './components/TitleBar';
 import { Sidebar } from './components/Sidebar';
 import { HomeView } from './components/HomeView';
@@ -120,7 +121,7 @@ const ControlPanelApp: React.FC = () => {
               transition={{ duration: 0.16, ease: 'easeOut' }}
               className="max-w-6xl mx-auto"
             >
-              {renderTab()}
+              <ErrorBoundary>{renderTab()}</ErrorBoundary>
             </motion.div>
           </AnimatePresence>
         </main>

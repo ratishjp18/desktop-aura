@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import { pathToFileURL } from 'url';
 import {
   app,
   BrowserWindow,
@@ -13,6 +14,7 @@ import {
 } from 'electron';
 import type { AppConfig, DisplayInfo, SystemMetrics, WallpaperStateSnapshot } from '../src/shared/types';
 import { ConfigStore } from './configStore';
+import { getLogPath, log } from './logger';
 import {
   attachWindowToWorkerW,
   detachFromWorkerW,
@@ -35,21 +37,22 @@ let workerWStatus = 'Windowed Preview Mode';
 let displayLockedOrOff = false;
 let currentPausedReason: string | null = null;
 let isQuitting = false;
+let failedAttachTicks = 0;
+let displayChangeTimer: NodeJS.Timeout | null = null;
+const reloadHistory = new WeakMap<BrowserWindow, number[]>();
 
-function getIconPath(preferIco = false): string {
-  const candidates = preferIco
-    ? [
-        path.join(__dirname, '../../assets/icon.ico'),
-        path.join(__dirname, '../../build/icon.ico'),
-        path.join(__dirname, '../../assets/icon.png'),
-        path.join(process.resourcesPath, 'assets/icon.png'),
-        path.join(__dirname, '../../build/icon.png'),
-      ]
-    : [
-        path.join(__dirname, '../../assets/icon.png'),
-        path.join(process.resourcesPath, 'assets/icon.png'),
-        path.join(__dirname, '../../build/icon.png'),
-      ];
+const MAX_IMAGE_EDGE = 3840;
+const MAX_RAW_IMAGE_BYTES = 8 * 1024 * 1024;
+
+process.on('uncaughtException', (err) => log('Uncaught exception in main process', err));
+process.on('unhandledRejection', (reason) => log('Unhandled rejection in main process', reason));
+
+function getIconPath(): string {
+  const candidates = [
+    path.join(__dirname, '../../assets/icon.png'),
+    path.join(process.resourcesPath, 'assets/icon.png'),
+    path.join(__dirname, '../../build/icon.png'),
+  ];
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
   }
@@ -61,7 +64,7 @@ function getAppUrl(hashRoute = ''): string {
     return `${DEV_URL}${hashRoute}`;
   }
   const indexPath = path.join(__dirname, '../../dist/index.html');
-  return `file://${indexPath}${hashRoute}`;
+  return `${pathToFileURL(indexPath).href}${hashRoute}`;
 }
 
 function getDisplayInfos(config: AppConfig): DisplayInfo[] {
@@ -77,6 +80,30 @@ function getDisplayInfos(config: AppConfig): DisplayInfo[] {
   }));
 }
 
+function loadRoute(win: BrowserWindow, hashRoute = ''): void {
+  win.loadURL(getAppUrl(hashRoute)).catch((err) => log('Failed to load window', err));
+}
+
+/** Reloads a window whose renderer crashed, giving up if it keeps crashing. */
+function watchRenderer(win: BrowserWindow, name: string): void {
+  win.webContents.on('render-process-gone', (_e, details) => {
+    log(`${name} renderer gone`, details);
+    if (isQuitting || details.reason === 'clean-exit' || win.isDestroyed()) return;
+
+    const now = Date.now();
+    const recent = (reloadHistory.get(win) ?? []).filter((t) => now - t < 60_000);
+    if (recent.length >= 3) {
+      log(`${name} keeps crashing, not reloading again`);
+      return;
+    }
+    reloadHistory.set(win, [...recent, now]);
+    setTimeout(() => {
+      if (!win.isDestroyed()) win.webContents.reload();
+    }, 1000);
+  });
+  win.on('unresponsive', () => log(`${name} stopped responding`));
+}
+
 function createMainWindow(): void {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.show();
@@ -84,7 +111,7 @@ function createMainWindow(): void {
     return;
   }
 
-  const iconPath = getIconPath(process.platform === 'win32');
+  const iconPath = getIconPath();
   const windowIcon = iconPath ? nativeImage.createFromPath(iconPath) : undefined;
   mainWindow = new BrowserWindow({
     width: 1220,
@@ -107,7 +134,8 @@ function createMainWindow(): void {
     mainWindow.setIcon(windowIcon);
   }
 
-  void mainWindow.loadURL(getAppUrl());
+  watchRenderer(mainWindow, 'Control panel');
+  loadRoute(mainWindow);
 
   mainWindow.on('close', (e) => {
     if (!isQuitting) {
@@ -158,11 +186,16 @@ function createOrAttachWallpaperWindows(): { attached: boolean; status: string }
       });
 
       win.setIgnoreMouseEvents(true, { forward: true });
-      void win.loadURL(getAppUrl(`#/wallpaper?displayId=${display.id}`));
+      watchRenderer(win, `Wallpaper ${display.id}`);
+      loadRoute(win, `#/wallpaper?displayId=${display.id}`);
       wallpaperWindows.set(display.id, win);
 
+      const created = win;
       win.on('closed', () => {
-        wallpaperWindows.delete(display.id);
+        // A replacement window may already be registered for this display
+        if (wallpaperWindows.get(display.id) === created) {
+          wallpaperWindows.delete(display.id);
+        }
       });
     }
 
@@ -180,9 +213,11 @@ function createOrAttachWallpaperWindows(): { attached: boolean; status: string }
     if (res.attached) {
       anyAttached = true;
       workerWHandle = res.workerWHandle;
+      if (!win.isVisible()) win.showInactive();
     } else {
-      // Safe fallback: keep behind other windows without blocking desktop
-      win.blur();
+      // An unattached full-screen window would cover the desktop; hide and retry later
+      win.hide();
+      log(res.status);
     }
     lastStatus = res.status;
   }
@@ -195,7 +230,7 @@ function createOrAttachWallpaperWindows(): { attached: boolean; status: string }
   return { attached: anyAttached, status: lastStatus };
 }
 
-function closeWallpaperWindows(): { status: string } {
+function destroyWallpaperWindows(): void {
   for (const win of wallpaperWindows.values()) {
     if (!win.isDestroyed()) {
       detachFromWorkerW(win.getNativeWindowHandle());
@@ -203,6 +238,17 @@ function closeWallpaperWindows(): { status: string } {
     }
   }
   wallpaperWindows.clear();
+}
+
+/** Recreates the wallpaper windows from scratch (stale handles after Explorer/monitor changes). */
+function rebuildWallpaperWindows(): void {
+  if (isQuitting || !configStore.get().wallpaperApplied) return;
+  destroyWallpaperWindows();
+  createOrAttachWallpaperWindows();
+}
+
+function closeWallpaperWindows(): { status: string } {
+  destroyWallpaperWindows();
   workerWHandle = 0;
   workerWAttached = false;
   workerWStatus = 'Original Windows wallpaper restored';
@@ -265,11 +311,38 @@ function createTray(): void {
   tray.on('double-click', () => createMainWindow());
 }
 
+/** Large photos are downscaled: the data URL is stored in the config and sent to every window. */
+function readImageAsDataUrl(filePath: string): string {
+  const ext = path.extname(filePath).slice(1).toLowerCase() || 'png';
+  const bytes = fs.statSync(filePath).size;
+  const image = nativeImage.createFromPath(filePath); // PNG and JPEG only
+
+  if (!image.isEmpty()) {
+    const { width, height } = image.getSize();
+    const scale = MAX_IMAGE_EDGE / Math.max(width, height);
+    if (scale < 1 || bytes > MAX_RAW_IMAGE_BYTES) {
+      const resized = image.resize({
+        width: Math.round(width * Math.min(1, scale)),
+        height: Math.round(height * Math.min(1, scale)),
+        quality: 'best',
+      });
+      return `data:image/jpeg;base64,${resized.toJPEG(90).toString('base64')}`;
+    }
+  } else if (bytes > MAX_RAW_IMAGE_BYTES) {
+    throw new Error('This image is too large. Use a PNG or JPEG, or a file under 8 MB.');
+  }
+
+  const mime = ext === 'jpg' ? 'jpeg' : ext;
+  return `data:image/${mime};base64,${fs.readFileSync(filePath).toString('base64')}`;
+}
+
 function setupIpc(): void {
   ipcMain.handle('config:get', () => configStore.get());
 
   ipcMain.handle('config:save', (_e, nextConfig: AppConfig) => {
-    configStore.save(nextConfig);
+    // Apply/Restore own these two; a stale control panel must not undo a tray action
+    const { wallpaperApplied, previewMode } = configStore.get();
+    configStore.save({ ...nextConfig, wallpaperApplied, previewMode });
   });
 
   ipcMain.handle('displays:get', () => getDisplayInfos(configStore.get()));
@@ -300,10 +373,16 @@ function setupIpc(): void {
       ],
     });
     if (result.canceled || result.filePaths.length === 0) return null;
-    const filePath = result.filePaths[0];
-    const ext = path.extname(filePath).slice(1).toLowerCase() || 'png';
-    const data = fs.readFileSync(filePath);
-    return `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${data.toString('base64')}`;
+    try {
+      return readImageAsDataUrl(result.filePaths[0]);
+    } catch (err) {
+      log('Could not import image', err);
+      dialog.showErrorBox(
+        'Could not import image',
+        err instanceof Error ? err.message : 'The file could not be read.'
+      );
+      return null;
+    }
   });
 
   ipcMain.handle('wallpaper:save-screenshot', async (_e, dataUrl: string) => {
@@ -353,14 +432,35 @@ function setupBackgroundMonitors(): void {
     displayLockedOrOff = false;
   });
 
+  // Re-fit the wallpaper when monitors are plugged in, removed or rescaled
+  const onDisplaysChanged = () => {
+    if (displayChangeTimer) clearTimeout(displayChangeTimer);
+    displayChangeTimer = setTimeout(rebuildWallpaperWindows, 1500);
+  };
+  screen.on('display-added', onDisplaysChanged);
+  screen.on('display-removed', onDisplaysChanged);
+  screen.on('display-metrics-changed', (_e, _display, changed) => {
+    if (changed.includes('bounds') || changed.includes('scaleFactor')) onDisplaysChanged();
+  });
+
   // Periodic Explorer recovery & performance pause check (every 4 seconds)
-  setInterval(() => {
+  const tick = () => {
     const config = configStore.get();
 
     // 1. Recover automatically if Windows Explorer restarted and invalidated WorkerW
-    if (config.wallpaperApplied && wallpaperWindows.size > 0) {
-      if (workerWAttached && !isWorkerWValid(workerWHandle)) {
-        createOrAttachWallpaperWindows();
+    if (config.wallpaperApplied) {
+      const lost =
+        !workerWAttached ||
+        !isWorkerWValid(workerWHandle) ||
+        wallpaperWindows.size < screen.getAllDisplays().length;
+      if (!lost) {
+        failedAttachTicks = 0;
+      } else {
+        // Retry quickly a few times, then once a minute
+        failedAttachTicks++;
+        if (failedAttachTicks <= 5 || failedAttachTicks % 15 === 0) {
+          rebuildWallpaperWindows();
+        }
       }
     }
 
@@ -395,6 +495,14 @@ function setupBackgroundMonitors(): void {
         }
       }
     }
+  };
+
+  setInterval(() => {
+    try {
+      tick();
+    } catch (err) {
+      log('Background monitor failed', err);
+    }
   }, 4000);
 }
 
@@ -410,7 +518,12 @@ if (!gotLock) {
   app.commandLine.appendSwitch('disable-background-timer-throttling');
   app.setAppUserModelId('com.weatheraura.app');
 
+  app.on('child-process-gone', (_e, details) => {
+    if (details.reason !== 'clean-exit') log('Child process gone', details);
+  });
+
   app.whenReady().then(() => {
+    log(`Started. Log file: ${getLogPath()}`);
     configStore = new ConfigStore();
     setupIpc();
     createTray();
@@ -420,7 +533,9 @@ if (!gotLock) {
     if (configStore.get().wallpaperApplied) {
       createOrAttachWallpaperWindows();
     }
-  });
+  }).catch((err) => log('Startup failed', err));
+
+  app.on('will-quit', () => configStore?.flush());
 
   app.on('window-all-closed', () => {
     // Keep alive in system tray on Windows

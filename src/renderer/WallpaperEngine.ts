@@ -10,26 +10,22 @@ import { sceneVertexShader, sceneFragmentShader } from './shaders/sceneShader';
 import { rainGlassVertexShader, rainGlassFragmentShader } from './shaders/rainGlassShader';
 
 const SCENE_INDEX_MAP: Record<SceneId, number> = {
-  'rainy-metropolitan': 0,
-  'cyberpunk-neon': 1,
-  'misty-mountains': 2,
-  'forest-cabin': 3,
-  'ocean-horizon': 4,
-  'cozy-apartment': 5,
-  'japanese-street': 6,
-  'snow-village': 7,
-  'minimal-sky': 8,
   'custom-image': 9,
   'aurora-borealis': 10,
-  'desert-dunes': 11,
-  'cherry-blossom': 12,
   'cosmic-nebula': 13,
-  'golden-skyline': 14,
-  'storm-metropolis': 15,
-  'emerald-cyber-towers': 16,
   'saturn-rings': 17,
   'solar-eclipse': 18,
   'galaxy-spiral': 19,
+  'binary-sun-planet': 20,
+  'ice-moon-europa': 21,
+  'andromeda-core': 22,
+  'black-hole-accretion': 23,
+  'blood-moon-eclipse': 25,
+  'quasar-jet': 26,
+  'exoplanet-ring-moon': 27,
+  'supernova-remnant': 28,
+  'planetary-alignment': 29,
+  'pulsar-magnetosphere': 30,
 };
 
 export class WallpaperEngine {
@@ -45,6 +41,7 @@ export class WallpaperEngine {
 
   private customTexture: THREE.Texture | null = null;
   private currentCustomImagePath: string | null = null;
+  private disposed = false;
 
   private rafId: number | null = null;
   private lastFrameTime = 0;
@@ -238,6 +235,11 @@ export class WallpaperEngine {
     loader.load(
       dataUrlOrPath,
       (tex) => {
+        // Ignore a load that finished after disposal or after a newer image was chosen
+        if (this.disposed || dataUrlOrPath !== this.currentCustomImagePath) {
+          tex.dispose();
+          return;
+        }
         tex.minFilter = THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
         this.customTexture = tex;
@@ -428,6 +430,7 @@ export class WallpaperEngine {
   }
 
   public dispose(): void {
+    this.disposed = true;
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -438,5 +441,7 @@ export class WallpaperEngine {
     this.sceneMaterial.dispose();
     this.glassMaterial.dispose();
     this.renderer.dispose();
+    // Browsers cap live WebGL contexts; release this one now instead of waiting for GC
+    this.renderer.forceContextLoss();
   }
 }

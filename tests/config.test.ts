@@ -1,30 +1,67 @@
+import { normalizeConfig } from '../src/shared/config';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, SCENES, SCENE_MAP } from '../src/shared/constants';
 
 describe('Configuration & Scene Presets', () => {
-  it('includes all 20 required scene presets', () => {
-    expect(SCENES).toHaveLength(20);
-    expect(SCENE_MAP['rainy-metropolitan']).toBeDefined();
-    expect(SCENE_MAP['cyberpunk-neon']).toBeDefined();
-    expect(SCENE_MAP['misty-mountains']).toBeDefined();
-    expect(SCENE_MAP['forest-cabin']).toBeDefined();
-    expect(SCENE_MAP['ocean-horizon']).toBeDefined();
-    expect(SCENE_MAP['cozy-apartment']).toBeDefined();
-    expect(SCENE_MAP['japanese-street']).toBeDefined();
-    expect(SCENE_MAP['snow-village']).toBeDefined();
-    expect(SCENE_MAP['minimal-sky']).toBeDefined();
-    expect(SCENE_MAP['aurora-borealis']).toBeDefined();
-    expect(SCENE_MAP['desert-dunes']).toBeDefined();
-    expect(SCENE_MAP['cherry-blossom']).toBeDefined();
-    expect(SCENE_MAP['cosmic-nebula']).toBeDefined();
+  it('includes all 16 required scene presets', () => {
+    expect(SCENES).toHaveLength(16);
     expect(SCENE_MAP['custom-image']).toBeDefined();
+    expect(SCENE_MAP['aurora-borealis']).toBeDefined();
+    expect(SCENE_MAP['cosmic-nebula']).toBeDefined();
+    expect(SCENE_MAP['saturn-rings']).toBeDefined();
+    expect(SCENE_MAP['solar-eclipse']).toBeDefined();
+    expect(SCENE_MAP['galaxy-spiral']).toBeDefined();
+    expect(SCENE_MAP['binary-sun-planet']).toBeDefined();
+    expect(SCENE_MAP['ice-moon-europa']).toBeDefined();
+    expect(SCENE_MAP['andromeda-core']).toBeDefined();
+    expect(SCENE_MAP['black-hole-accretion']).toBeDefined();
+    expect(SCENE_MAP['blood-moon-eclipse']).toBeDefined();
+    expect(SCENE_MAP['quasar-jet']).toBeDefined();
+    expect(SCENE_MAP['exoplanet-ring-moon']).toBeDefined();
+    expect(SCENE_MAP['supernova-remnant']).toBeDefined();
+    expect(SCENE_MAP['planetary-alignment']).toBeDefined();
+    expect(SCENE_MAP['pulsar-magnetosphere']).toBeDefined();
   });
 
   it('has sensible default performance & weather configuration', () => {
-    expect(DEFAULT_CONFIG.activeSceneId).toBe('rainy-metropolitan');
+    expect(DEFAULT_CONFIG.activeSceneId).toBe('galaxy-spiral');
     expect([15, 30, 60]).toContain(DEFAULT_CONFIG.performance.targetFps);
     expect(DEFAULT_CONFIG.performance.pauseOnFullscreen).toBe(false);
     expect(DEFAULT_CONFIG.performance.pauseOnGames).toBe(false);
     expect(DEFAULT_CONFIG.effects.rainIntensity).toBeGreaterThan(0);
+  });
+});
+
+describe('normalizeConfig', () => {
+  it('drops scene ids that no longer exist', () => {
+    const config = normalizeConfig({
+      activeSceneId: 'rainy-metropolitan',
+      displayScenes: { 1: 'japanese-street', 2: 'andromeda-core' },
+      playlist: [{ sceneId: 'misty-mountains', durationMinutes: 30 }],
+    });
+    expect(config.activeSceneId).toBe(DEFAULT_CONFIG.activeSceneId);
+    expect(config.displayScenes).toEqual({ 2: 'andromeda-core' });
+    expect(config.playlist).toEqual(DEFAULT_CONFIG.playlist);
+  });
+
+  it('repairs damaged values that would break rendering', () => {
+    const config = normalizeConfig({
+      manualTimeOfDay: 'noon',
+      effects: { rainIntensity: null, blur: 0.5 },
+      performance: { targetFps: 0 },
+      customPresets: 'oops',
+      selectedCity: null,
+    });
+    expect(config.manualTimeOfDay).toBe(DEFAULT_CONFIG.manualTimeOfDay);
+    expect(config.effects.rainIntensity).toBe(DEFAULT_CONFIG.effects.rainIntensity);
+    expect(config.effects.blur).toBe(0.5);
+    expect(config.performance.targetFps).toBe(DEFAULT_CONFIG.performance.targetFps);
+    expect(config.customPresets).toEqual(DEFAULT_CONFIG.customPresets);
+    expect(config.selectedCity).toEqual(DEFAULT_CONFIG.selectedCity);
+  });
+
+  it('handles a config that is not an object', () => {
+    expect(normalizeConfig(null)).toEqual(DEFAULT_CONFIG);
+    expect(normalizeConfig('[]')).toEqual(DEFAULT_CONFIG);
   });
 });
