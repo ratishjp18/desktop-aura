@@ -41,6 +41,7 @@ export class WallpaperEngine {
 
   private customTexture: THREE.Texture | null = null;
   private currentCustomImagePath: string | null = null;
+  private disposed = false;
 
   private rafId: number | null = null;
   private lastFrameTime = 0;
@@ -234,6 +235,11 @@ export class WallpaperEngine {
     loader.load(
       dataUrlOrPath,
       (tex) => {
+        // Ignore a load that finished after disposal or after a newer image was chosen
+        if (this.disposed || dataUrlOrPath !== this.currentCustomImagePath) {
+          tex.dispose();
+          return;
+        }
         tex.minFilter = THREE.LinearFilter;
         tex.magFilter = THREE.LinearFilter;
         this.customTexture = tex;
@@ -424,6 +430,7 @@ export class WallpaperEngine {
   }
 
   public dispose(): void {
+    this.disposed = true;
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -434,5 +441,7 @@ export class WallpaperEngine {
     this.sceneMaterial.dispose();
     this.glassMaterial.dispose();
     this.renderer.dispose();
+    // Browsers cap live WebGL contexts; release this one now instead of waiting for GC
+    this.renderer.forceContextLoss();
   }
 }

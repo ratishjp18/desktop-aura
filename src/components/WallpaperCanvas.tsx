@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { WallpaperEngine } from '../renderer/WallpaperEngine';
 import type {
   EffectSettings,
@@ -33,21 +33,46 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
   onEngineReady,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<WallpaperEngine | null>(null);
+  // Bumped to rebuild the engine on a fresh canvas after a WebGL failure
+  const [generation, setGeneration] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const interactiveRef = useRef(interactive);
+  interactiveRef.current = interactive;
 
   useEffect(() => {
-    const canvas = canvasRef.current;
     const container = containerRef.current;
-    if (!canvas || !container) return;
+    if (!container) return;
 
-    const engine = new WallpaperEngine(canvas, effects, performance, onFpsUpdate);
+    // The canvas is owned by this effect: a disposed WebGL context cannot be reused
+    const canvas = document.createElement('canvas');
+    canvas.className = 'block w-full h-full';
+    container.appendChild(canvas);
+
+    let retryTimer: number | undefined;
+    const rebuild = (delayMs: number) => {
+      window.clearTimeout(retryTimer);
+      retryTimer = window.setTimeout(() => setGeneration((g) => g + 1), delayMs);
+    };
+
+    let engine: WallpaperEngine;
+    try {
+      engine = new WallpaperEngine(canvas, effects, performance, onFpsUpdate);
+    } catch (err) {
+      console.error('WebGL unavailable', err);
+      canvas.remove();
+      setFailed(true);
+      rebuild(5000);
+      return () => window.clearTimeout(retryTimer);
+    }
+    setFailed(false);
     engineRef.current = engine;
     onEngineReady?.(engine);
 
     const rect = container.getBoundingClientRect();
     engine.resize(rect.width || 1280, rect.height || 720);
     engine.setScene(sceneId);
+    engine.setEffects(effects);
     engine.setTimeOfDay(timeOfDay);
     engine.setCustomImage(customImagePath);
     engine.setPaused(paused);
@@ -63,14 +88,35 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
     });
     ro.observe(container);
 
+    // Three.js restores a lost context itself; rebuild only if that never happens
+    const handleLost = () => rebuild(5000);
+    const handleRestored = () => window.clearTimeout(retryTimer);
+    canvas.addEventListener('webglcontextlost', handleLost);
+    canvas.addEventListener('webglcontextrestored', handleRestored);
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!interactiveRef.current) return;
+      const bounds = canvas.getBoundingClientRect();
+      if (bounds.width <= 0 || bounds.height <= 0) return;
+      engine.addMouseWipe(
+        (e.clientX - bounds.left) / bounds.width,
+        (e.clientY - bounds.top) / bounds.height
+      );
+    };
+    canvas.addEventListener('pointermove', handlePointerMove);
+
     return () => {
+      window.clearTimeout(retryTimer);
+      canvas.removeEventListener('webglcontextlost', handleLost);
+      canvas.removeEventListener('webglcontextrestored', handleRestored);
       ro.disconnect();
       onEngineReady?.(null);
       engine.dispose();
       engineRef.current = null;
+      canvas.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [generation]);
 
   useEffect(() => {
     engineRef.current?.setScene(sceneId);
@@ -96,22 +142,13 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
     engineRef.current?.setPaused(paused);
   }, [paused]);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!interactive || !engineRef.current) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    engineRef.current.addMouseWipe(nx, ny);
-  };
-
   return (
     <div ref={containerRef} className={`relative w-full h-full overflow-hidden ${className}`}>
-      <canvas
-        ref={canvasRef}
-        onPointerMove={handlePointerMove}
-        className="block w-full h-full"
-      />
+      {failed && (
+        <div className="absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+          Graphics unavailable, retrying…
+        </div>
+      )}
     </div>
   );
 };

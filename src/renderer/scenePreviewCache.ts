@@ -104,6 +104,7 @@ export function getScenePreviewThumbnails(): Record<string, string> {
     geo.dispose();
     mat.dispose();
     renderer.dispose();
+    renderer.forceContextLoss();
     cachedPreviews = result;
   } catch {
     // Fallback gracefully to gradient cards if WebGL is unavailable
