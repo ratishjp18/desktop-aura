@@ -8,6 +8,7 @@ import type {
 import { getTimePalette } from '../services/weatherMapping';
 import { sceneVertexShader, sceneFragmentShader } from './shaders/sceneShader';
 import { createNoiseTexture } from './noiseTexture';
+import { createThreadTexture, isThreadScene } from './threadTexture';
 import { SCENE_INDEX_MAP } from './sceneIndex';
 import { rainGlassVertexShader, rainGlassFragmentShader } from './shaders/rainGlassShader';
 
@@ -25,6 +26,7 @@ export class WallpaperEngine {
   private customTexture: THREE.Texture | null = null;
   private currentCustomImagePath: string | null = null;
   private disposed = false;
+  private threadTexture: THREE.Texture | null = null;
   private fadeImage: HTMLImageElement | null = null;
   private readonly noiseTexture = createNoiseTexture();
 
@@ -117,6 +119,7 @@ export class WallpaperEngine {
         uBuildingLit: { value: this.currentBuildingLit },
         uSunElevation: { value: this.currentSunElevation },
         uStarVisibility: { value: this.currentStarVis },
+        uThreadTex: { value: null },
         uRainIntensity: { value: initialEffects.rainIntensity },
         uFogDensity: { value: initialEffects.fogDensity },
         uWindIntensity: { value: initialEffects.windIntensity },
@@ -180,6 +183,12 @@ export class WallpaperEngine {
     const id = SCENE_INDEX_MAP[sceneId] ?? SCENE_INDEX_MAP['galaxy-spiral'];
     if (this.sceneMaterial.defines.SCENE_ID === id) return;
     this.fadeFromCurrentFrame();
+    // Painting takes a moment, so only do it if this wallpaper is chosen
+    if (isThreadScene(sceneId)) {
+      this.threadTexture?.dispose();
+      this.threadTexture = createThreadTexture(sceneId);
+      this.sceneMaterial.uniforms.uThreadTex.value = this.threadTexture;
+    }
     this.sceneMaterial.defines.SCENE_ID = id;
     this.sceneMaterial.needsUpdate = true;
   }
@@ -448,6 +457,7 @@ export class WallpaperEngine {
 
   public dispose(): void {
     this.disposed = true;
+    this.threadTexture?.dispose();
     this.fadeImage?.remove();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);

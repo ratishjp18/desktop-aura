@@ -6,6 +6,8 @@ import { normalizeConfig } from '../src/shared/config';
 import { log } from './logger';
 
 const WRITE_DELAY_MS = 300;
+// The app was called Weather Aura before version 2.0
+const OLD_APP_ID = 'com.weatheraura.app';
 
 export class ConfigStore {
   private filePath: string;
@@ -14,8 +16,27 @@ export class ConfigStore {
 
   constructor() {
     const userDir = app.getPath('userData');
-    this.filePath = path.join(userDir, 'weather-aura-config.json');
+    this.filePath = path.join(userDir, 'desktop-aura-config.json');
+    this.importOldSettings();
     this.cached = this.load();
+  }
+
+  /** Copies the Weather Aura settings once. The old folder is left as a backup. */
+  private importOldSettings(): void {
+    const oldPath = path.join(app.getPath('appData'), 'weather-aura', 'weather-aura-config.json');
+    if (fs.existsSync(this.filePath) || !fs.existsSync(oldPath)) return;
+    try {
+      fs.mkdirSync(path.dirname(this.filePath), { recursive: true });
+      fs.copyFileSync(oldPath, this.filePath);
+      // Move "launch with Windows" from the old app to this one
+      if (this.load().launchAtStartup) {
+        app.setLoginItemSettings({ openAtLogin: false, name: OLD_APP_ID });
+        app.setLoginItemSettings({ openAtLogin: true });
+      }
+      log('Imported settings from Weather Aura');
+    } catch (err) {
+      log('Could not import the old settings', err);
+    }
   }
 
   private load(): AppConfig {

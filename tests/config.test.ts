@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, SCENES, SCENE_MAP } from '../src/shared/constants';
 
 describe('Configuration & Scene Presets', () => {
-  it('includes all 34 required scene presets', () => {
-    expect(SCENES).toHaveLength(34);
+  it('includes all 37 required scene presets', () => {
+    expect(SCENES).toHaveLength(37);
     expect(SCENE_MAP['custom-image']).toBeDefined();
     expect(SCENE_MAP['aurora-borealis']).toBeDefined();
     expect(SCENE_MAP['cosmic-nebula']).toBeDefined();
@@ -39,6 +39,9 @@ describe('Configuration & Scene Presets', () => {
     expect(SCENE_MAP['aurora-crown']).toBeDefined();
     expect(SCENE_MAP['stardust-waves']).toBeDefined();
     expect(SCENE_MAP['golden-nebula']).toBeDefined();
+    expect(SCENE_MAP['multiverse-threads']).toBeDefined();
+    expect(SCENE_MAP['timeline-vortex']).toBeDefined();
+    expect(SCENE_MAP['timeline-tree']).toBeDefined();
   });
 
   it('has sensible default performance & weather configuration', () => {

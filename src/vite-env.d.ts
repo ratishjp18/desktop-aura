@@ -7,7 +7,7 @@ import type {
   WallpaperStateSnapshot,
 } from './shared/types';
 
-export interface WeatherAuraBridge {
+export interface DesktopAuraBridge {
   getConfig: () => Promise<AppConfig>;
   saveConfig: (config: AppConfig) => Promise<void>;
   getDisplays: () => Promise<DisplayInfo[]>;
@@ -27,6 +27,6 @@ export interface WeatherAuraBridge {
 
 declare global {
   interface Window {
-    weatherAura?: WeatherAuraBridge;
+    desktopAura?: DesktopAuraBridge;
   }
 }

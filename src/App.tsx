@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { nextWallpaper } from './shared/slideshow';
 import { useAppStore } from './store/useAppStore';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TitleBar } from './components/TitleBar';
 import { Sidebar } from './components/Sidebar';
 import { HomeView } from './components/HomeView';
 import { GalleryView } from './components/GalleryView';
-import { WeatherView } from './components/WeatherView';
 import { DisplaysView } from './components/DisplaysView';
 import { PerformanceView } from './components/PerformanceView';
 import { SettingsView } from './components/SettingsView';
@@ -27,8 +27,6 @@ const ControlPanelApp: React.FC = () => {
     config,
     hydrateFromElectron,
     tickClock,
-    stepRandomWeather,
-    stepCinematicMode,
     setMetrics,
     setScene,
   } = useAppStore();
@@ -42,8 +40,8 @@ const ControlPanelApp: React.FC = () => {
     // Poll Electron metrics gently every 4 seconds only while Control Panel is visible
     const metricsTimer = setInterval(async () => {
       if (document.hidden) return;
-      if (window.weatherAura?.getMetrics) {
-        const m = await window.weatherAura.getMetrics();
+      if (window.desktopAura?.getMetrics) {
+        const m = await window.desktopAura.getMetrics();
         setMetrics({
           appMemoryMb: m.appMemoryMb,
           gpuMemoryMb: m.gpuMemoryMb,
@@ -60,27 +58,22 @@ const ControlPanelApp: React.FC = () => {
     };
   }, [hydrateFromElectron, tickClock, setMetrics]);
 
-  // Random & Cinematic mode timers
+  // Slideshow timer
   useEffect(() => {
-    if (config.weatherMode === 'random') {
-      const id = setInterval(() => stepRandomWeather(), 90 * 1000);
-      return () => clearInterval(id);
-    }
-    if (config.weatherMode === 'cinematic') {
-      const id = setInterval(() => stepCinematicMode(), 18 * 1000);
-      return () => clearInterval(id);
-    }
-    return undefined;
-  }, [config.weatherMode, stepRandomWeather, stepCinematicMode]);
-
-  // Favourites slideshow timer
-  useEffect(() => {
-    const { playlistEnabled, playlistMinutes, favorites, activeSceneId } = config;
-    if (!playlistEnabled || favorites.length < 2) return;
-    const next = favorites[(favorites.indexOf(activeSceneId) + 1) % favorites.length];
-    const timer = setTimeout(() => setScene(next), playlistMinutes * 60 * 1000);
+    if (!config.playlistEnabled) return;
+    const timer = setTimeout(() => {
+      const next = nextWallpaper(config);
+      if (next) setScene(next);
+    }, config.playlistMinutes * 60 * 1000);
     return () => clearTimeout(timer);
-  }, [config.playlistEnabled, config.playlistMinutes, config.favorites, config.activeSceneId, setScene]);
+  }, [
+    config.playlistEnabled,
+    config.playlistMinutes,
+    config.playlistShuffle,
+    config.favorites,
+    config.activeSceneId,
+    setScene,
+  ]);
 
   const renderTab = () => {
     switch (activeTab) {
@@ -88,8 +81,6 @@ const ControlPanelApp: React.FC = () => {
         return <HomeView />;
       case 'gallery':
         return <GalleryView />;
-      case 'weather':
-        return <WeatherView />;
       case 'displays':
         return <DisplaysView />;
       case 'performance':
@@ -100,7 +91,7 @@ const ControlPanelApp: React.FC = () => {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-gradient-to-br from-[#080d16] via-[#0c1322] to-[#08101c] text-slate-100 overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-gradient-to-br from-[#0d0919] via-[#160f29] to-[#120b21] text-slate-100 overflow-hidden">
       <TitleBar />
       <div className="flex flex-1 min-h-0">
         <Sidebar />

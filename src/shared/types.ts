@@ -32,7 +32,10 @@ export type SceneId =
   | 'seven-sisters'
   | 'aurora-crown'
   | 'stardust-waves'
-  | 'golden-nebula';
+  | 'golden-nebula'
+  | 'multiverse-threads'
+  | 'timeline-vortex'
+  | 'timeline-tree';
 
 export type SceneCategory = 'planets' | 'nebulas' | 'galaxies' | 'stars' | 'cosmic' | 'custom';
 
@@ -185,6 +188,7 @@ export interface AppConfig {
   playlistEnabled: boolean;
   /** How often the favourites slideshow changes the wallpaper */
   playlistMinutes: number;
+  playlistShuffle: boolean;
   cachedWeather: WeatherData | null;
 }
 

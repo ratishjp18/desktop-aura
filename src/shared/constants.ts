@@ -15,7 +15,7 @@ export const SCENES: SceneMetadata[] = [
     name: 'Custom User Wallpaper',
     subtitle: 'Your own image with live glass rain & weather',
     description:
-      'Upload any photo or artwork and layer Weather Aura’s real-time raindrop refraction, fog, snow, and lighting on top.',
+      'Upload any photo or artwork and layer Desktop Aura’s real-time raindrop refraction, fog, snow, and lighting on top.',
     category: 'custom',
     defaultWeather: 'rain',
     accentColor: '#38bdf8',
@@ -417,6 +417,42 @@ export const SCENES: SceneMetadata[] = [
     accentColor: '#fbbf24',
     tags: ['Space', 'Nebula'],
   },
+  {
+    id: 'multiverse-threads',
+    name: 'Multiverse Threads',
+    subtitle: 'Branching timelines of light',
+    description:
+      'Glowing threads of blue and violet light branching across the dark between universes.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#60a5fa',
+    tags: ['Space', 'Multiverse', 'Timeline'],
+  },
+  {
+    id: 'timeline-vortex',
+    name: 'Timeline Vortex',
+    subtitle: 'Timelines spiralling into one point',
+    description:
+      'Teal and magenta strands of light winding into a blazing core.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#22d3ee',
+    tags: ['Space', 'Multiverse', 'Timeline'],
+  },
+  {
+    id: 'timeline-tree',
+    name: 'Tree of Timelines',
+    subtitle: 'A golden trunk of branching realities',
+    description:
+      'A great trunk of golden light splitting into branches, touched with emerald.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#fbbf24',
+    tags: ['Space', 'Multiverse', 'Timeline'],
+  },
 ];
 
 export const SCENE_MAP: Record<SceneId, SceneMetadata> = SCENES.reduce(
@@ -525,6 +561,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   ],
   playlistEnabled: false,
   playlistMinutes: 30,
+  playlistShuffle: false,
   cachedWeather: null,
 };
 

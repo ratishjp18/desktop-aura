@@ -28,7 +28,6 @@ import {
 export type SidebarTab =
   | 'home'
   | 'gallery'
-  | 'weather'
   | 'displays'
   | 'performance'
   | 'settings';
@@ -94,11 +93,11 @@ const CINEMATIC_PHASES: TimeOfDayPhase[] = [
 ];
 
 function persistConfig(config: AppConfig) {
-  if (window.weatherAura?.saveConfig) {
-    window.weatherAura.saveConfig(config);
+  if (window.desktopAura?.saveConfig) {
+    window.desktopAura.saveConfig(config);
   } else {
     try {
-      localStorage.setItem('weather-aura-config', JSON.stringify(config));
+      localStorage.setItem('desktop-aura-config', JSON.stringify(config));
     } catch {
       // ignore storage quota errors
     }
@@ -107,7 +106,7 @@ function persistConfig(config: AppConfig) {
 
 function loadLocalConfig(): AppConfig {
   try {
-    const raw = localStorage.getItem('weather-aura-config');
+    const raw = localStorage.getItem('desktop-aura-config');
     return raw ? normalizeConfig(JSON.parse(raw)) : DEFAULT_CONFIG;
   } catch {
     return DEFAULT_CONFIG;
@@ -153,7 +152,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setActiveTab: (activeTab) => set({ activeTab }),
 
   hydrateFromElectron: async () => {
-    const bridge = window.weatherAura;
+    const bridge = window.desktopAura;
     if (!bridge) return;
     try {
       const [remoteConfig, displays, metrics] = await Promise.all([
@@ -178,7 +177,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const nextConfig: AppConfig = { ...get().config, ...partial };
     set({ config: nextConfig });
     persistConfig(nextConfig);
-    window.weatherAura?.broadcastState({
+    window.desktopAura?.broadcastState({
       config: nextConfig,
       weather: get().weather,
       timeOfDay: get().timeOfDay,
@@ -398,8 +397,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   applyWallpaperToDesktop: async () => {
     get().updateConfig({ wallpaperApplied: true, previewMode: 'desktop' });
-    if (window.weatherAura?.applyDesktopWallpaper) {
-      const res = await window.weatherAura.applyDesktopWallpaper();
+    if (window.desktopAura?.applyDesktopWallpaper) {
+      const res = await window.desktopAura.applyDesktopWallpaper();
       set((state) => ({
         metrics: {
           ...state.metrics,
@@ -412,8 +411,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   restoreOriginalWallpaper: async () => {
     get().updateConfig({ wallpaperApplied: false, previewMode: 'windowed' });
-    if (window.weatherAura?.restoreDesktopWallpaper) {
-      const res = await window.weatherAura.restoreDesktopWallpaper();
+    if (window.desktopAura?.restoreDesktopWallpaper) {
+      const res = await window.desktopAura.restoreDesktopWallpaper();
       set((state) => ({
         metrics: {
           ...state.metrics,

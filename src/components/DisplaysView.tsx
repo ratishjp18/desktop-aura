@@ -25,7 +25,7 @@ export const DisplaysView: React.FC = () => {
       <div>
         <h2 className="text-lg font-semibold text-white">Multi-Monitor Displays</h2>
         <p className="text-xs text-slate-400">
-          Assign independent Weather Aura scenes per monitor across 1080p, 1440p, and 4K displays
+          Assign independent Desktop Aura scenes per monitor across 1080p, 1440p, and 4K displays
         </p>
       </div>
 

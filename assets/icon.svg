@@ -1,18 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="55%" stop-color="#0c2d48"/>
-      <stop offset="100%" stop-color="#0891b2"/>
-    </linearGradient>
-    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#bae6fd"/>
-      <stop offset="50%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#0284c7"/>
+    <radialGradient id="sky" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0%" stop-color="#3b1d6e"/>
+      <stop offset="55%" stop-color="#171447"/>
+      <stop offset="100%" stop-color="#070a1c"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="55%" stop-color="#8b5cf6" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="0.34" cy="0.3" r="0.8">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="75%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f0abfc"/>
+      <stop offset="50%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
     </linearGradient>
   </defs>
-  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
-  <circle cx="128" cy="128" r="88" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="3"/>
-  <path d="M128 46 C128 46 74 114 74 150 C74 179.8 98.2 204 128 204 C157.8 204 182 179.8 182 150 C182 114 128 46 128 46 Z" fill="url(#drop)"/>
-  <path d="M104 146 C104 130 116 108 116 108 C116 108 112 132 115 148 C117 159 124 168 124 168 C112 166 104 157 104 146 Z" fill="#e0f2fe" fill-opacity="0.65"/>
+  <rect width="256" height="256" rx="56" fill="url(#sky)"/>
+  <circle cx="128" cy="128" r="104" fill="url(#glow)"/>
+  <!-- back half of the ring, then the planet, then the front half -->
+  <path d="M14 128 A114 34 0 0 1 242 128" fill="none" stroke="url(#ring)" stroke-width="12" stroke-linecap="round" transform="rotate(-20 128 128)" opacity="0.75"/>
+  <circle cx="128" cy="128" r="66" fill="url(#planet)"/>
+  <path d="M242 128 A114 34 0 0 1 14 128" fill="none" stroke="url(#ring)" stroke-width="12" stroke-linecap="round" transform="rotate(-20 128 128)"/>
+  <g fill="#ffffff">
+    <path d="M52 40 Q55 53 68 56 Q55 59 52 72 Q49 59 36 56 Q49 53 52 40 Z"/>
+    <path d="M204 184 Q206 193 215 195 Q206 197 204 206 Q202 197 193 195 Q202 193 204 184 Z"/>
+    <circle cx="206" cy="48" r="4"/>
+    <circle cx="44" cy="196" r="3"/>
+    <circle cx="96" cy="222" r="2.5" opacity="0.8"/>
+  </g>
 </svg>

@@ -119,7 +119,7 @@ function createMainWindow(): void {
     minWidth: 980,
     minHeight: 640,
     frame: false,
-    backgroundColor: '#0b0f17',
+    backgroundColor: '#0f0a1a',
     icon: windowIcon && !windowIcon.isEmpty() ? windowIcon : iconPath || undefined,
     show: !configStore.get().startMinimized,
     webPreferences: {
@@ -175,7 +175,7 @@ function createOrAttachWallpaperWindows(): { attached: boolean; status: string }
         resizable: false,
         movable: false,
         show: true,
-        backgroundColor: '#050811',
+        backgroundColor: '#090614',
         webPreferences: {
           preload: path.join(__dirname, 'preload.js'),
           contextIsolation: true,
@@ -266,7 +266,7 @@ function createTray(): void {
     : nativeImage.createEmpty();
 
   tray = new Tray(img);
-  tray.setToolTip('Weather Aura — Live Desktop Wallpaper');
+  tray.setToolTip('Desktop Aura — Your desktop, a window to the universe.');
 
   const rebuildMenu = () => {
     const config = configStore.get();
@@ -296,7 +296,7 @@ function createTray(): void {
       },
       { type: 'separator' },
       {
-        label: 'Quit Weather Aura',
+        label: 'Quit Desktop Aura',
         click: () => {
           isQuitting = true;
           closeWallpaperWindows();
@@ -386,9 +386,9 @@ function setupIpc(): void {
   });
 
   ipcMain.handle('wallpaper:save-screenshot', async (_e, dataUrl: string) => {
-    const picturesDir = path.join(app.getPath('pictures'), 'WeatherAura');
+    const picturesDir = path.join(app.getPath('pictures'), 'DesktopAura');
     fs.mkdirSync(picturesDir, { recursive: true });
-    const fileName = `weather-aura-${new Date().toISOString().replace(/[:.]/g, '-')}.png`;
+    const fileName = `desktop-aura-${new Date().toISOString().replace(/[:.]/g, '-')}.png`;
     const outPath = path.join(picturesDir, fileName);
     const base64 = dataUrl.replace(/^data:image\/png;base64,/, '');
     fs.writeFileSync(outPath, Buffer.from(base64, 'base64'));
@@ -532,7 +532,7 @@ if (!gotLock) {
 
   app.commandLine.appendSwitch('disable-renderer-backgrounding');
   app.commandLine.appendSwitch('disable-background-timer-throttling');
-  app.setAppUserModelId('com.weatheraura.app');
+  app.setAppUserModelId('com.desktopaura.app');
 
   app.on('child-process-gone', (_e, details) => {
     if (details.reason !== 'clean-exit') log('Child process gone', details);

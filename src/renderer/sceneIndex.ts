@@ -36,4 +36,7 @@ export const SCENE_INDEX_MAP: Record<SceneId, number> = {
   'aurora-crown': 46,
   'stardust-waves': 47,
   'golden-nebula': 48,
+  'multiverse-threads': 49,
+  'timeline-vortex': 50,
+  'timeline-tree': 51,
 };

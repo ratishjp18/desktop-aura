@@ -5,7 +5,7 @@ import { app } from 'electron';
 const MAX_BYTES = 1024 * 1024;
 
 export function getLogPath(): string {
-  return path.join(app.getPath('userData'), 'weather-aura.log');
+  return path.join(app.getPath('userData'), 'desktop-aura.log');
 }
 
 /** Appends a line to the crash log. Never throws. */
