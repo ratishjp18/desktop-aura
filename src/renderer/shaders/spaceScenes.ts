@@ -33,6 +33,14 @@ export const spaceScenesShader = /* glsl */ `
   // Soft highlight roll-off, so bright cores keep colour instead of clipping
   vec3 tone(vec3 c) { return 1.0 - exp(-c * 1.35); }
 
+  // Each star dims and flares on its own rhythm
+  float blink(float seed) {
+    float phase = hash11(seed) * 6.2831;
+    float speed = 1.2 + hash11(seed + 3.1) * 2.6;
+    float wave = 0.5 + 0.5 * sin(uTime * speed + phase);
+    return 0.18 + 1.12 * wave * wave;
+  }
+
   vec3 starLayer(vec2 p, float density, float threshold, float size) {
     vec2 g = p * density;
     vec2 id = floor(g);
@@ -42,7 +50,7 @@ export const spaceScenesShader = /* glsl */ `
     float d = length(fract(g) - 0.5 - offset) / density;
     float bright = (pick - threshold) / (1.0 - threshold);
     float r = max(size * (0.5 + bright), pixelSize() * 0.6);
-    float twinkle = 0.82 + 0.18 * sin(uTime * (0.6 + bright * 2.0) + pick * 90.0);
+    float twinkle = blink(pick * 437.0);
     float t = hash21(id * 1.31 + 7.0);
     vec3 tint = mix(vec3(0.66, 0.78, 1.0), vec3(1.0, 0.84, 0.66), t);
     return tint * smoothstep(r, r * 0.15, d) * (0.35 + 0.75 * bright) * twinkle;
@@ -67,7 +75,7 @@ export const spaceScenesShader = /* glsl */ `
       float core = exp(-length(d) * 620.0);
       float spike = exp(-abs(d.x) * 900.0) * exp(-abs(d.y) * 90.0) +
                     exp(-abs(d.y) * 900.0) * exp(-abs(d.x) * 90.0);
-      col += vec3(0.82, 0.89, 1.0) * (core * 1.3 + spike * 0.45);
+      col += vec3(0.82, 0.89, 1.0) * (core * 1.3 + spike * 0.45) * blink(dot(id, vec2(7.0, 13.0)));
     }
     return col;
   }
@@ -585,6 +593,466 @@ export const spaceScenesShader = /* glsl */ `
     col += vec3(0.4, 0.3, 0.9) * ripple * exp(-r * 6.0) * 0.18;
     col += vec3(0.55, 0.35, 1.0) * exp(-r * 8.0) * 0.55;
     col += vec3(0.9, 0.97, 1.0) * exp(-r * 42.0) * 2.4;
+    return tone(col);
+  }
+
+  // --- Scene 31: Great Comet ---
+  vec3 renderComet(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.08, 0.14, 0.3));
+    vec2 q = rotate2d(-0.48) * (aspectUv - screenCentre() - vec2(-0.26, -0.11));
+    float along = max(q.x, 0.0);
+    float tailOn = smoothstep(-0.02, 0.03, q.x) * exp(-along * 1.5);
+    float width = 0.012 + along * 0.16;
+    float wisps = 0.35 + 1.3 * fbm(vec2(along * 5.0 - uTime * 0.5, q.y / width * 2.2));
+    col += vec3(0.95, 0.82, 0.62) * exp(-pow((q.y + along * along * 0.16) / width, 2.0)) * wisps * tailOn * 0.6;
+    float ion = fbm(vec2(along * 9.0 - uTime * 1.3, q.y / (0.006 + along * 0.02)));
+    col += vec3(0.25, 0.6, 1.0) * exp(-pow((q.y - along * 0.09) / (0.006 + along * 0.028), 2.0)) *
+           (0.3 + 1.4 * ion) * tailOn * 0.85;
+    col += vec3(0.4, 0.95, 0.85) * exp(-length(q) * 22.0) * 0.8;
+    col += vec3(1.0, 0.98, 0.92) * exp(-length(q) * 80.0) * 2.2;
+    col = planetLimb(tone(col), aspectUv, 0.18, vec3(0.01, 0.04, 0.11), vec3(0.14, 0.22, 0.36),
+                     vec3(0.2, 0.5, 1.0), 0.35, 1.0);
+    return col;
+  }
+
+  // --- Scene 32: Earthrise ---
+  vec3 renderEarthrise(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.1, 0.12, 0.22));
+    vec3 light = normalize(vec3(-0.7, 0.45, 0.5));
+    vec2 q = aspectUv - screenCentre() - vec2(0.12, 0.1);
+    float radius = 0.2;
+    col += halo(q, radius, light, vec3(0.3, 0.6, 1.0)) * 1.4;
+    float disc = smoothstep(radius + pixelSize(), radius - pixelSize(), length(q));
+    if (disc > 0.0) {
+      vec3 n = sphereNormal(q / radius);
+      vec3 s = spin(n, uTime * 0.03);
+      float land = smoothstep(0.5, 0.56, fbm3(s * 2.6 + 3.0));
+      vec3 ground = mix(vec3(0.09, 0.3, 0.1), vec3(0.55, 0.42, 0.22), smoothstep(0.4, 0.66, fbm3(s * 6.0)));
+      vec3 surface = mix(vec3(0.02, 0.13, 0.42), ground, land);
+      surface = mix(surface, vec3(0.9, 0.95, 1.0), smoothstep(0.72, 0.86, abs(s.y)));
+      float cloud = smoothstep(0.48, 0.72, fbm3(s * 4.0 + fbm3(s * 7.0) * 1.6));
+      surface = mix(surface, vec3(0.96, 0.98, 1.0), cloud * 0.9);
+      float diff = smoothstep(-0.12, 0.8, dot(n, light));
+      surface *= 0.02 + 1.1 * diff;
+      surface += vec3(0.25, 0.55, 1.0) * pow(1.0 - n.z, 2.2) * (0.2 + diff);
+      col = mix(col, surface, disc);
+    }
+    // Grey lunar ground, curving away
+    float horizon = 0.3 - pow((uv.x - 0.45) * 0.55, 2.0) + (fbm(vec2(aspectUv.x * 7.0, 1.0)) - 0.5) * 0.045;
+    float m = smoothstep(horizon + pixelSize(), horizon - pixelSize(), uv.y);
+    if (m > 0.0) {
+      float depth = horizon - uv.y;
+      vec2 gp = vec2((aspectUv.x - screenCentre().x) / (depth + 0.12), 1.0 / (depth + 0.09)) * 2.4;
+      vec2 cell = floor(gp);
+      vec2 cq = fract(gp) - 0.5 - (hash22(cell) - 0.5) * 0.4;
+      float cd = length(cq) / (0.12 + 0.22 * hash21(cell + 2.0));
+      float crater = step(0.5, hash21(cell * 1.9)) *
+                     (exp(-pow((cd - 1.0) * 3.5, 2.0)) * dot(normalize(cq + 1e-5), vec2(0.8, -0.6)) * 0.5 -
+                      smoothstep(1.0, 0.3, cd) * 0.18);
+      float grain = fbm(gp * 1.6) * 0.6 + fbm(aspectUv * 120.0) * 0.4;
+      vec3 rock = vec3(0.3, 0.3, 0.32) * (0.35 + 1.1 * grain) * (1.0 + crater) * exp(-depth * 2.6);
+      rock += vec3(0.5, 0.5, 0.54) * exp(-depth * 90.0) * 0.6;
+      col = mix(col, rock, m);
+    }
+    return col;
+  }
+
+  // --- Scene 33: Pillars of Dust ---
+  vec3 renderPillars(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec2 p = aspectUv * 2.4;
+    float t = uTime * 0.008;
+    float back = fbm(p + vec2(fbm(p * 1.6 + t), fbm(p * 1.6 + 4.0)) * 1.8);
+    vec3 col = mix(vec3(0.015, 0.05, 0.12), vec3(0.06, 0.42, 0.52), smoothstep(0.3, 0.75, back));
+    col = mix(col, vec3(0.75, 0.6, 0.35), smoothstep(0.55, 0.85, back) * smoothstep(0.9, 0.2, uv.y));
+    col += starLayer(aspectUv, 90.0, 0.93, 0.0016) + starLayer(aspectUv, 26.0, 0.92, 0.0032);
+
+    float cx = screenCentre().x;
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float base = cx + (fi == 0.0 ? -0.34 : (fi == 1.0 ? 0.02 : 0.33));
+      float top = fi == 0.0 ? 0.82 : (fi == 1.0 ? 0.64 : 0.47);
+      vec2 warp = vec2(fbm(aspectUv * 6.0 + fi * 9.0), fbm(aspectUv * 6.0 + fi * 9.0 + 5.0)) - 0.5;
+      vec2 w = aspectUv + warp * 0.11;
+      float width = 0.05 + max(0.0, top - w.y) * 0.12 + (fbm(vec2(w.y * 9.0, fi)) - 0.5) * 0.07;
+      float lean = (w.y - 0.4) * (fi - 1.0) * 0.09;
+      float side = abs(w.x - base - lean) - width;
+      float cap = length(vec2(w.x - base - lean, max(0.0, w.y - top) * 1.4)) - width;
+      float d = w.y > top ? cap : side;
+      float body = smoothstep(0.006, -0.006, d);
+      vec3 dust = mix(vec3(0.05, 0.025, 0.02), vec3(0.3, 0.15, 0.08), pow(fbm(w * 13.0 + fi), 2.0) * 1.6);
+      float edge = exp(-abs(d) * 75.0);
+      col = mix(col, dust * (0.55 + 0.6 * smoothstep(0.0, top, w.y)), body);
+      col += vec3(1.0, 0.72, 0.42) * edge * smoothstep(top - 0.34, top, w.y) * 0.75;
+      col += vec3(0.3, 0.7, 0.75) * exp(-max(0.0, d) * 22.0) * (1.0 - body) * 0.1;
+    }
+    col += starLayer(aspectUv + 3.7, 9.0, 0.82, 0.004) * 1.4;
+    return tone(col * 1.1);
+  }
+
+  // --- Scene 34: Meteor Shower ---
+  vec3 renderMeteors(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.14, 0.12, 0.34));
+    col += mix(vec3(0.1, 0.06, 0.16), vec3(0.0), smoothstep(0.1, 0.75, uv.y)) * 0.6;
+    float aspect = uResolution.x / max(1.0, uResolution.y);
+    vec2 dir = normalize(vec2(-0.82, -0.57));
+    for (int i = 0; i < 9; i++) {
+      float fi = float(i);
+      float cycle = uTime * (0.22 + 0.17 * hash11(fi + 2.0)) + hash11(fi) * 7.0;
+      float life = fract(cycle);
+      float run = floor(cycle);
+      vec2 start = vec2((0.2 + hash11(fi * 3.3 + run) * 0.95) * aspect, 0.6 + 0.45 * hash11(fi * 7.1 + run));
+      vec2 head = start + dir * life * 0.75;
+      vec2 rel = aspectUv - head;
+      float behind = -dot(rel, dir);
+      float across = abs(rel.x * dir.y - rel.y * dir.x);
+      float len = 0.1 + 0.14 * hash11(fi + 5.0);
+      float tail = step(0.0, behind) * smoothstep(len, 0.0, behind) * exp(-across * 650.0);
+      float fade = sin(life * 3.14159);
+      col += vec3(0.75, 0.86, 1.0) * (tail * 1.4 + exp(-length(rel) * 220.0) * 1.3) * fade;
+    }
+    return planetLimb(col, aspectUv, 0.27, vec3(0.02, 0.03, 0.1), vec3(0.2, 0.18, 0.36),
+                      vec3(0.5, 0.35, 1.0), 0.3, 1.0);
+  }
+
+  // --- Scene 35: Wormhole ---
+  vec3 renderWormhole(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec2 d = aspectUv - screenCentre();
+    float r = length(d);
+    vec2 dir = d / max(r, 1e-4);
+    float depth = 0.22 / max(r, 0.02);
+    float twist = depth * 0.9 - uTime * 0.12;
+    vec2 wall = rotate2d(twist) * dir;
+    float flow = depth + uTime * 0.6;
+    float a = fbm(wall * 3.2 + vec2(0.0, flow * 0.9));
+    float b = fbm(wall * 7.0 + vec2(flow * 1.7, 0.0));
+    float streak = pow(1.0 - abs(b * 2.0 - 1.0), 6.0);
+    vec3 col = mix(vec3(0.02, 0.02, 0.1), vec3(0.2, 0.12, 0.7), smoothstep(0.3, 0.65, a));
+    col = mix(col, vec3(0.1, 0.75, 0.95), smoothstep(0.55, 0.8, a));
+    col += vec3(0.9, 0.35, 0.85) * streak * a * 1.3;
+    col *= smoothstep(0.02, 0.3, r) * (1.0 - smoothstep(0.55, 1.15, r) * 0.75);
+    col += vec3(0.8, 0.95, 1.0) * exp(-r * 17.0) * 1.8;
+    col += deepSpace(aspectUv, sky, vec3(0.1, 0.1, 0.3)) * smoothstep(0.3, 0.8, r);
+    return tone(col);
+  }
+
+  // --- Scene 36: Globular Star Cluster ---
+  vec3 renderStarCluster(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.1, 0.1, 0.24));
+    vec2 d = aspectUv - screenCentre();
+    float r = length(d);
+    vec2 s = rotate2d(uTime * 0.006) * d;
+    float core = exp(-r * r * 38.0);
+    float mid = exp(-r * r * 11.0);
+    float wide = exp(-r * r * 4.0);
+    col += starLayer(s + 1.3, 200.0, 0.55, 0.0011) * mid * 1.5;
+    col += starLayer(s + 5.1, 110.0, 0.62, 0.0017) * (core * 1.6 + wide * 0.8);
+    col += starLayer(s + 9.7, 55.0, 0.8, 0.0028) * wide * 1.6;
+    col += starLayer(s + 2.9, 24.0, 0.86, 0.0042) * mid * 1.8;
+    col += vec3(1.0, 0.82, 0.6) * core * 0.55 + vec3(0.35, 0.45, 0.85) * mid * 0.16;
+    return tone(col * 1.1);
+  }
+
+  // --- Scene 37: Colliding Galaxies ---
+  vec3 spiralAt(vec2 d, float size, float turn, float squash, vec3 armTint, float seed) {
+    d = rotate2d(turn) * d / size;
+    d.y *= squash;
+    float r = length(d);
+    vec2 s = rotate2d(uTime * 0.018 - log(r + 0.03) * 2.6) * d;
+    float clumps = fbm(s * 7.0 + seed);
+    float arms = pow(0.5 + 0.5 * cos(atan(s.y, s.x) * 2.0 + (clumps - 0.5) * 3.0), 2.0);
+    float disc = exp(-r * 2.8) * smoothstep(1.3, 0.3, r);
+    vec3 col = armTint * disc * arms * (0.3 + 2.0 * clumps * clumps) * 1.6;
+    col += vec3(1.0, 0.35, 0.6) * smoothstep(0.64, 0.8, fbm(s * 12.0 + seed)) * arms * disc * 2.0;
+    col += vec3(1.0, 0.84, 0.6) * exp(-r * 11.0) * 1.2;
+    return col;
+  }
+
+  vec3 renderCollidingGalaxies(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.12, 0.1, 0.26));
+    vec2 d = aspectUv - screenCentre();
+    col += spiralAt(d - vec2(-0.2, -0.05), 0.4, 0.5, 1.5, vec3(0.3, 0.52, 1.0), 2.0);
+    col += spiralAt(d - vec2(0.27, 0.13), 0.27, -0.8, 1.9, vec3(0.9, 0.55, 0.45), 9.0);
+    // Stream of stars and gas pulled between the two
+    float x = clamp((d.x + 0.2) / 0.47, 0.0, 1.0);
+    float path = mix(-0.05, 0.13, x) + sin(x * 3.14159) * 0.11;
+    float bridge = exp(-pow((d.y - path) * 26.0, 2.0)) * sin(x * 3.14159);
+    col += vec3(0.45, 0.55, 0.95) * bridge * fbm(d * 18.0) * 0.75;
+    col += starLayer(aspectUv, 130.0, 0.86, 0.0014) * bridge * 2.5;
+    return tone(col);
+  }
+
+  // --- Scene 38: Solar Surface ---
+  vec3 renderSolarFlare(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.3, 0.12, 0.05));
+    vec2 centre = vec2(screenCentre().x, -0.62);
+    vec2 q = aspectUv - centre;
+    float dist = length(q);
+    float radius = 1.06;
+    float out_ = max(0.0, dist - radius);
+    vec2 dir = q / dist;
+    float flame = fbm(vec2(dir.x * 22.0, out_ * 14.0 - uTime * 0.25));
+    col += vec3(1.0, 0.36, 0.05) * (exp(-out_ * 16.0) * (0.3 + 1.6 * flame * flame) + exp(-out_ * 4.0) * 0.2) *
+           step(radius, dist);
+    // Looping prominences
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float angle = 1.5708 + (fi - 1.0) * 0.36 + 0.05;
+      vec2 foot = centre + vec2(cos(angle), sin(angle)) * radius;
+      vec2 e = aspectUv - foot;
+      float size = 0.075 + 0.045 * hash11(fi + 4.0);
+      float wobble = (fbm(e * 16.0 + uTime * 0.12 + fi) - 0.5) * 0.045;
+      float loop_ = exp(-abs(length(e * vec2(1.0, 0.8)) - size + wobble) * 95.0);
+      col += vec3(1.0, 0.45, 0.1) * loop_ * step(radius, dist) * (0.55 + 0.9 * fbm(e * 30.0 - uTime * 0.2));
+    }
+    float disc = smoothstep(radius + pixelSize(), radius - pixelSize(), dist);
+    if (disc > 0.0) {
+      vec3 n = sphereNormal(q / radius);
+      vec3 s = spin(n, uTime * 0.01);
+      float churn = fbm3(s * 9.0 + fbm3(s * 16.0 + uTime * 0.05) * 1.5);
+      float grain = fbm3(s * 55.0 + uTime * 0.08);
+      vec3 surface = mix(vec3(0.55, 0.07, 0.0), vec3(1.0, 0.48, 0.04), smoothstep(0.32, 0.62, churn));
+      surface = mix(surface, vec3(1.0, 0.9, 0.45), smoothstep(0.55, 0.75, grain) * 0.75);
+      surface *= 1.0 - smoothstep(0.66, 0.74, fbm3(s * 4.0 + 12.0)) * 0.75;
+      surface *= 0.55 + 0.55 * pow(n.z, 0.35);
+      surface += vec3(1.0, 0.6, 0.15) * pow(1.0 - n.z, 3.0);
+      col = mix(col, surface, disc);
+    }
+    return col;
+  }
+
+  // --- Scene 39: Asteroid Belt ---
+  vec3 renderAsteroidBelt(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.22, 0.16, 0.14));
+    vec3 light = normalize(vec3(0.75, 0.4, 0.45));
+    vec2 c = screenCentre();
+    vec2 pq = aspectUv - c - vec2(-0.45, 0.2);
+    col += halo(pq, 0.13, light, vec3(0.9, 0.55, 0.3));
+    float planet = smoothstep(0.13 + pixelSize(), 0.13 - pixelSize(), length(pq));
+    if (planet > 0.0) {
+      col = mix(col, gasGiant(sphereNormal(pq / 0.13), light, vec3(0.4, 0.14, 0.08),
+                              vec3(0.85, 0.46, 0.24), vec3(0.98, 0.78, 0.55), 17.0), planet);
+    }
+    vec2 r = rotate2d(-0.22) * (aspectUv - c);
+    float band = exp(-pow((r.y + 0.05) * 6.5, 2.0));
+    col += vec3(0.55, 0.42, 0.32) * band * fbm(r * 7.0) * 0.22;
+
+    for (int layer = 0; layer < 3; layer++) {
+      float fl = float(layer);
+      float scale = 24.0 - fl * 8.5;
+      vec2 g = vec2(r.x + uTime * (0.006 + fl * 0.007), r.y + 0.05) * scale;
+      vec2 id = floor(g);
+      float pick = hash21(id + fl * 31.0);
+      float near = exp(-pow((id.y + 0.5) / scale * (7.5 - fl), 2.0));
+      if (pick > near * 0.72) continue;
+      vec2 q = fract(g) - 0.5 - (hash22(id + fl) - 0.5) * 0.3;
+      float size = 0.11 + 0.2 * hash21(id + 8.0);
+      float lump = 0.62 + 0.75 * fbm(q / max(length(q), 1e-4) * 1.7 + pick * 20.0);
+      float d = length(q) / (size * lump);
+      float m = smoothstep(1.0 + pixelSize() * scale / size, 1.0, d);
+      if (m <= 0.0) continue;
+      vec3 n = sphereNormal(q / (size * lump));
+      vec3 rock = rockyBody(n, light, vec3(0.2, 0.16, 0.13), vec3(0.62, 0.52, 0.42), pick * 40.0);
+      col = mix(col, rock * (0.55 + fl * 0.3), m);
+    }
+    return col;
+  }
+
+  // --- Scene 40: Milky Way Over Still Water ---
+  vec3 milkySky(vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.1, 0.14, 0.3));
+    vec2 d = rotate2d(-0.95) * (aspectUv - screenCentre() - vec2(0.0, 0.1));
+    float bend = d.y + (fbm(vec2(d.x * 2.0, 3.0)) - 0.5) * 0.12;
+    float band = exp(-pow(bend * 4.6, 2.0));
+    float cloud = fbm(d * 7.0 + fbm(d * 13.0));
+    float heart = exp(-dot(d, d) * 5.0);
+    col += mix(vec3(0.22, 0.3, 0.62), vec3(1.0, 0.72, 0.48), heart) * band * (0.1 + 1.5 * cloud * cloud);
+    col += vec3(0.6, 0.25, 0.6) * band * smoothstep(0.55, 0.8, fbm(d * 5.0 + 8.0)) * 0.3;
+    float rift = smoothstep(0.42, 0.68, fbm(d * vec2(8.0, 14.0) + 3.0)) * exp(-pow(bend * 11.0, 2.0));
+    col *= 1.0 - rift * 0.72;
+    col += starLayer(aspectUv + 4.0, 230.0, 0.8, 0.001) * band * 1.6;
+    col += starLayer(aspectUv + 8.0, 120.0, 0.86, 0.0016) * band;
+    col = tone(col);
+    return col + vec3(0.02, 0.09, 0.14) * exp(-abs(aspectUv.y - 0.27) * 9.0);
+  }
+
+  vec3 renderMilkyWay(vec2 uv, vec2 aspectUv, vec3 sky) {
+    float shore = 0.27;
+    vec2 p = aspectUv;
+    float water = step(p.y, shore);
+    if (water > 0.0) {
+      float depth = shore - p.y;
+      float ripple = noise(vec2(p.x * 9.0, depth * 170.0 - uTime * 0.7)) - 0.5;
+      p = vec2(p.x + ripple * depth * 0.09, shore + depth * 1.7 + ripple * 0.012);
+    }
+    vec3 col = milkySky(p, sky);
+    if (water > 0.0) col = col * vec3(0.4, 0.5, 0.66) * (0.5 + 0.5 * exp(-(shore - aspectUv.y) * 3.0));
+    // Far shore: a low, distant line of hills and its reflection
+    float hill = 0.008 + 0.05 * pow(fbm(vec2(aspectUv.x * 2.6, 4.0)), 2.0);
+    float away = aspectUv.y - shore;
+    float land = smoothstep(pixelSize(), -pixelSize(), away > 0.0 ? away - hill : -away - hill * 0.7);
+    return mix(col, vec3(0.006, 0.012, 0.024), land);
+  }
+
+  // --- Scene 41: Emerald Veil Nebula ---
+  vec3 renderEmeraldVeil(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.05, 0.22, 0.2));
+    vec2 p = aspectUv * 2.2;
+    float t = uTime * 0.014;
+    vec2 q = vec2(fbm(p + t), fbm(p + vec2(3.1, 7.7) - t));
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float path = 0.28 + fi * 0.22 + (fbm(vec2(aspectUv.x * 1.6 + q.x * 1.5 + fi * 4.0, t)) - 0.5) * 0.55;
+      float h = uv.y - path + (q.y - 0.5) * 0.22;
+      float veil = exp(-abs(h) * (9.0 - fi)) * smoothstep(0.25, 0.7, fbm(p * 1.3 + q * 2.0 + fi * 5.0));
+      float silk = pow(1.0 - abs(fbm(vec2(aspectUv.x * 3.0 + q.y * 3.0, h * 26.0 + fi)) * 2.0 - 1.0), 4.0);
+      vec3 hue = fi == 0.0 ? vec3(0.05, 0.9, 0.6) : (fi == 1.0 ? vec3(0.1, 0.6, 0.95) : vec3(0.75, 0.95, 0.45));
+      col += hue * veil * (0.55 + 1.5 * silk);
+    }
+    col += starLayer(aspectUv, 26.0, 0.92, 0.0035) * 1.2;
+    return tone(col);
+  }
+
+  // --- Scene 42: Rose Nebula ---
+  vec3 renderRoseNebula(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.3, 0.08, 0.16));
+    vec2 d = aspectUv - screenCentre();
+    vec2 p = rotate2d(uTime * 0.008) * d;
+    vec2 warp = vec2(fbm(p * 4.0), fbm(p * 4.0 + 8.0)) - 0.5;
+    float r = length(d + warp * 0.3);
+    float petals = pow(1.0 - abs(fbm(p * 7.0 + warp * 6.0) * 2.0 - 1.0), 3.0);
+    float body = smoothstep(0.62, 0.2, r) * smoothstep(0.03, 0.2, r);
+    vec3 hue = mix(vec3(1.0, 0.55, 0.45), vec3(0.9, 0.12, 0.38), smoothstep(0.14, 0.34, r));
+    hue = mix(hue, vec3(0.32, 0.08, 0.6), smoothstep(0.32, 0.56, r));
+    col += hue * body * (0.25 + 1.4 * petals + 0.5 * fbm(p * 12.0 + warp * 4.0));
+    col += vec3(0.3, 0.75, 0.9) * exp(-r * r * 55.0) * 0.75;
+    col *= 1.0 - smoothstep(0.55, 0.75, fbm(p * 9.0 + warp * 5.0 + 3.0)) * body * 0.7;
+    col += starLayer(aspectUv + 2.0, 60.0, 0.9, 0.0024) * exp(-r * r * 30.0) * 2.0;
+    return tone(col);
+  }
+
+  // --- Scene 43: Hyperspace Jump ---
+  vec3 renderHyperspace(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec2 d = aspectUv - screenCentre();
+    float r = max(length(d), 0.001);
+    float turn = atan(d.y, d.x) / 6.28318 + 0.5;
+    vec3 col = vec3(0.006, 0.01, 0.035) + sky * 0.1;
+    col += vec3(0.1, 0.16, 0.55) * fbm(d / r * 2.5 + vec2(uTime * 0.05, r * 2.0)) * smoothstep(0.0, 0.7, r) * 0.55;
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float lanes = 140.0 + fi * 90.0;
+      float lane = floor(turn * lanes);
+      float pick = hash11(lane + fi * 500.0);
+      float travel = fract(uTime * (0.25 + pick * 0.45) + pick * 9.0);
+      float head = travel * travel * 1.5;
+      float len = 0.05 + travel * 0.4;
+      float along = smoothstep(head - len, head, r) * step(r, head);
+      float across = smoothstep(0.42, 0.0, abs(fract(turn * lanes) - 0.5));
+      vec3 hue = mix(vec3(0.45, 0.68, 1.0), vec3(0.85, 0.5, 1.0), hash11(lane + 3.0));
+      col += hue * along * across * step(0.35, pick) * smoothstep(0.03, 0.2, r) * 1.1;
+    }
+    col += vec3(0.7, 0.85, 1.0) * exp(-r * 13.0) * 1.3;
+    return tone(col * 1.2);
+  }
+
+  // --- Scene 44: Cosmic Whirlpool ---
+  vec3 renderWhirlpool(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec2 d = aspectUv - screenCentre();
+    float r = length(d);
+    vec2 s = rotate2d(uTime * 0.05 - log(r + 0.04) * 2.4) * d;
+    float a = fbm(s * 4.5);
+    float b = fbm(s * 9.0 + a * 3.0);
+    float bands = 0.5 + 0.5 * cos(atan(s.y, s.x) * 3.0 + a * 4.0);
+    vec3 col = mix(vec3(0.02, 0.01, 0.09), vec3(0.45, 0.08, 0.7), smoothstep(0.25, 0.75, bands));
+    col = mix(col, vec3(0.05, 0.55, 0.85), smoothstep(0.48, 0.72, b));
+    col = mix(col, vec3(1.0, 0.45, 0.35), smoothstep(0.58, 0.8, a) * bands);
+    col *= 0.25 + 1.5 * b * b + 0.4 * bands;
+    col *= 1.0 - smoothstep(0.45, 1.1, r) * 0.65;
+    col += vec3(1.0, 0.86, 0.7) * exp(-r * 11.0) * 1.3;
+    col += starLayer(s, 70.0, 0.9, 0.002) * 1.3 + deepSpace(aspectUv, sky, vec3(0.0)) * smoothstep(0.35, 0.8, r);
+    return tone(col);
+  }
+
+  // --- Scene 45: Seven Sisters Cluster ---
+  vec3 renderSisters(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.08, 0.14, 0.35));
+    vec2 d = aspectUv - screenCentre();
+    vec2 warp = vec2(fbm(d * 3.0 + uTime * 0.006), fbm(d * 3.0 + 5.0)) - 0.5;
+    float wisps = pow(fbm(rotate2d(0.6) * (d + warp * 0.3) * vec2(5.0, 17.0)), 2.0);
+    col += vec3(0.16, 0.38, 0.95) * wisps * exp(-dot(d, d) * 6.0) * 1.9;
+    for (int i = 0; i < 7; i++) {
+      float fi = float(i);
+      vec2 at = vec2(cos(fi * 2.4), sin(fi * 2.4)) * (0.05 + 0.047 * fi) * vec2(1.25, 0.85);
+      vec2 q = d - at;
+      float dist = length(q);
+      float size = 1.0 - fi * 0.07;
+      float shine = 0.6 + 0.4 * blink(fi * 17.0);
+      col += vec3(0.35, 0.58, 1.0) * exp(-dist * 17.0 / size) * 0.6;
+      col += vec3(0.9, 0.95, 1.0) * exp(-dist * 190.0 / size) * 2.2 * shine;
+      col += vec3(0.7, 0.82, 1.0) * (exp(-abs(q.x) * 700.0) * exp(-abs(q.y) * 26.0 / size) +
+             exp(-abs(q.y) * 700.0) * exp(-abs(q.x) * 26.0 / size)) * 0.7 * shine;
+    }
+    col += starLayer(aspectUv + 6.0, 45.0, 0.9, 0.0024) * exp(-dot(d, d) * 5.0);
+    return tone(col);
+  }
+
+  // --- Scene 46: Aurora Crown ---
+  vec3 renderAuroraCrown(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.06, 0.18, 0.3));
+    vec2 d = aspectUv - screenCentre() - vec2(0.0, 0.08);
+    float r = length(d);
+    vec2 dir = d / max(r, 1e-4);
+    for (int i = 0; i < 3; i++) {
+      float fi = float(i);
+      float wave = fbm(dir * (2.0 + fi) + vec2(uTime * 0.03, fi * 7.0));
+      float ring = 0.1 + fi * 0.11 + (wave - 0.5) * 0.3;
+      float h = r - ring;
+      float rays = 0.35 + 1.3 * pow(fbm(dir * (19.0 + fi * 8.0) + vec2(fi * 3.0, uTime * 0.1)), 1.7);
+      float curtain = smoothstep(-0.05, 0.04, h) * exp(-max(0.0, h) * (7.5 - fi * 1.5));
+      vec3 hue = mix(vec3(0.15, 1.0, 0.55), vec3(0.12, 0.7, 0.95), smoothstep(0.0, 0.13, h));
+      hue = mix(hue, vec3(0.75, 0.2, 0.85), smoothstep(0.09, 0.28, h));
+      col += hue * curtain * rays * (1.25 - fi * 0.25);
+    }
+    // Light gathering where the rays meet overhead
+    col = mix(col, vec3(0.12, 0.62, 0.48), exp(-r * r * 260.0));
+    col += vec3(0.6, 1.0, 0.85) * exp(-r * 22.0) * 0.55;
+    return tone(col);
+  }
+
+  // --- Scene 47: Stardust Waves ---
+  vec3 renderStardustWaves(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.16, 0.1, 0.3));
+    for (int i = 0; i < 5; i++) {
+      float fi = float(i);
+      float x = aspectUv.x;
+      float path = 0.5 + 0.17 * sin(x * 2.3 + fi * 0.7 + uTime * 0.14) +
+                   0.09 * sin(x * 4.7 - fi * 1.3 - uTime * 0.1) + (fi - 2.0) * 0.045;
+      float h = uv.y - path;
+      vec3 hue = mix(vec3(0.1, 0.75, 1.0), vec3(1.0, 0.25, 0.7), fi / 4.0);
+      hue = mix(hue, vec3(1.0, 0.7, 0.3), smoothstep(1.0, 1.7, x) * 0.6);
+      col += hue * (exp(-abs(h) * 260.0) * 0.55 + exp(-abs(h) * 28.0) * 0.2);
+      float dust = exp(-abs(h) * 24.0);
+      col += hue * starLayer(vec2(x - uTime * 0.012 * (1.0 + fi * 0.2), h + fi), 105.0, 0.8, 0.0017) * dust * 2.4;
+    }
+    return tone(col);
+  }
+
+  // --- Scene 48: Golden Nebula ---
+  vec3 renderGoldenNebula(vec2 uv, vec2 aspectUv, vec3 sky) {
+    vec2 p = aspectUv * 1.8 + 13.0;
+    float t = uTime * 0.01;
+    vec2 q = vec2(fbm(p + t), fbm(p + vec2(8.4, 2.1) - t));
+    vec2 r = vec2(fbm(p + 4.0 * q), fbm(p + 4.0 * q + vec2(2.8, 6.3)));
+    float density = fbm(p + 3.0 * r);
+    vec3 col = deepSpace(aspectUv, sky, vec3(0.3, 0.2, 0.08));
+    float cloud = smoothstep(0.38, 0.76, density);
+    vec3 gas = mix(vec3(0.18, 0.04, 0.02), vec3(0.85, 0.34, 0.04), smoothstep(0.32, 0.62, q.y));
+    gas = mix(gas, vec3(1.0, 0.82, 0.38), smoothstep(0.46, 0.72, r.x));
+    gas = mix(gas, vec3(0.08, 0.42, 0.55), smoothstep(0.55, 0.75, r.y));
+    float filament = pow(1.0 - abs(fbm(p * 2.6 + 3.5 * r) * 2.0 - 1.0), 8.0);
+    col = mix(col, gas * (0.12 + 0.72 * cloud), cloud * 0.93);
+    col += vec3(1.0, 0.78, 0.42) * filament * cloud * 0.45;
+    col *= 1.0 - smoothstep(0.54, 0.74, fbm(p * 2.0 + 2.0 * r + 9.0)) * 0.72;
+    col += starLayer(aspectUv, 24.0, 0.92, 0.0037) * 1.3;
     return tone(col);
   }
 `;

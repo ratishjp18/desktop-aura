@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, SCENES, SCENE_MAP } from '../src/shared/constants';
 
 describe('Configuration & Scene Presets', () => {
-  it('includes all 16 required scene presets', () => {
-    expect(SCENES).toHaveLength(16);
+  it('includes all 34 required scene presets', () => {
+    expect(SCENES).toHaveLength(34);
     expect(SCENE_MAP['custom-image']).toBeDefined();
     expect(SCENE_MAP['aurora-borealis']).toBeDefined();
     expect(SCENE_MAP['cosmic-nebula']).toBeDefined();
@@ -21,6 +21,24 @@ describe('Configuration & Scene Presets', () => {
     expect(SCENE_MAP['supernova-remnant']).toBeDefined();
     expect(SCENE_MAP['planetary-alignment']).toBeDefined();
     expect(SCENE_MAP['pulsar-magnetosphere']).toBeDefined();
+    expect(SCENE_MAP['great-comet']).toBeDefined();
+    expect(SCENE_MAP['earthrise']).toBeDefined();
+    expect(SCENE_MAP['dust-pillars']).toBeDefined();
+    expect(SCENE_MAP['meteor-shower']).toBeDefined();
+    expect(SCENE_MAP['wormhole']).toBeDefined();
+    expect(SCENE_MAP['star-cluster']).toBeDefined();
+    expect(SCENE_MAP['colliding-galaxies']).toBeDefined();
+    expect(SCENE_MAP['solar-surface']).toBeDefined();
+    expect(SCENE_MAP['asteroid-belt']).toBeDefined();
+    expect(SCENE_MAP['milky-way']).toBeDefined();
+    expect(SCENE_MAP['emerald-veil']).toBeDefined();
+    expect(SCENE_MAP['rose-nebula']).toBeDefined();
+    expect(SCENE_MAP['hyperspace']).toBeDefined();
+    expect(SCENE_MAP['cosmic-whirlpool']).toBeDefined();
+    expect(SCENE_MAP['seven-sisters']).toBeDefined();
+    expect(SCENE_MAP['aurora-crown']).toBeDefined();
+    expect(SCENE_MAP['stardust-waves']).toBeDefined();
+    expect(SCENE_MAP['golden-nebula']).toBeDefined();
   });
 
   it('has sensible default performance & weather configuration', () => {

@@ -215,6 +215,42 @@ export const sceneFragmentShader = /* glsl */ `
       col = renderPlanetaryAlignment(vUv, aspectUv, sky);
     } else if (uSceneId == 30) {
       col = renderPulsar(vUv, aspectUv, sky);
+    } else if (uSceneId == 31) {
+      col = renderComet(vUv, aspectUv, sky);
+    } else if (uSceneId == 32) {
+      col = renderEarthrise(vUv, aspectUv, sky);
+    } else if (uSceneId == 33) {
+      col = renderPillars(vUv, aspectUv, sky);
+    } else if (uSceneId == 34) {
+      col = renderMeteors(vUv, aspectUv, sky);
+    } else if (uSceneId == 35) {
+      col = renderWormhole(vUv, aspectUv, sky);
+    } else if (uSceneId == 36) {
+      col = renderStarCluster(vUv, aspectUv, sky);
+    } else if (uSceneId == 37) {
+      col = renderCollidingGalaxies(vUv, aspectUv, sky);
+    } else if (uSceneId == 38) {
+      col = renderSolarFlare(vUv, aspectUv, sky);
+    } else if (uSceneId == 39) {
+      col = renderAsteroidBelt(vUv, aspectUv, sky);
+    } else if (uSceneId == 40) {
+      col = renderMilkyWay(vUv, aspectUv, sky);
+    } else if (uSceneId == 41) {
+      col = renderEmeraldVeil(vUv, aspectUv, sky);
+    } else if (uSceneId == 42) {
+      col = renderRoseNebula(vUv, aspectUv, sky);
+    } else if (uSceneId == 43) {
+      col = renderHyperspace(vUv, aspectUv, sky);
+    } else if (uSceneId == 44) {
+      col = renderWhirlpool(vUv, aspectUv, sky);
+    } else if (uSceneId == 45) {
+      col = renderSisters(vUv, aspectUv, sky);
+    } else if (uSceneId == 46) {
+      col = renderAuroraCrown(vUv, aspectUv, sky);
+    } else if (uSceneId == 47) {
+      col = renderStardustWaves(vUv, aspectUv, sky);
+    } else if (uSceneId == 48) {
+      col = renderGoldenNebula(vUv, aspectUv, sky);
     }
 
     // Volumetric-style drifting fog overlay

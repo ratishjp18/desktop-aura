@@ -14,7 +14,25 @@ export type SceneId =
   | 'exoplanet-ring-moon'
   | 'supernova-remnant'
   | 'planetary-alignment'
-  | 'pulsar-magnetosphere';
+  | 'pulsar-magnetosphere'
+  | 'great-comet'
+  | 'earthrise'
+  | 'dust-pillars'
+  | 'meteor-shower'
+  | 'wormhole'
+  | 'star-cluster'
+  | 'colliding-galaxies'
+  | 'solar-surface'
+  | 'asteroid-belt'
+  | 'milky-way'
+  | 'emerald-veil'
+  | 'rose-nebula'
+  | 'hyperspace'
+  | 'cosmic-whirlpool'
+  | 'seven-sisters'
+  | 'aurora-crown'
+  | 'stardust-waves'
+  | 'golden-nebula';
 
 export interface SceneMetadata {
   id: SceneId;
