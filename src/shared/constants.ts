@@ -417,6 +417,18 @@ export const SCENES: SceneMetadata[] = [
     accentColor: '#fbbf24',
     tags: ['Space', 'Nebula'],
   },
+  {
+    id: 'multiverse-threads',
+    name: 'Multiverse Threads',
+    subtitle: 'Branching timelines of light',
+    description:
+      'Glowing threads of blue and violet light branching across the dark between universes.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#60a5fa',
+    tags: ['Space', 'Multiverse', 'Timeline'],
+  },
 ];
 
 export const SCENE_MAP: Record<SceneId, SceneMetadata> = SCENES.reduce(

@@ -32,7 +32,8 @@ export type SceneId =
   | 'seven-sisters'
   | 'aurora-crown'
   | 'stardust-waves'
-  | 'golden-nebula';
+  | 'golden-nebula'
+  | 'multiverse-threads';
 
 export type SceneCategory = 'planets' | 'nebulas' | 'galaxies' | 'stars' | 'cosmic' | 'custom';
 

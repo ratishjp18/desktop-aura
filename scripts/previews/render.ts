@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SCENES } from '../../src/shared/constants';
 import { getTimePalette } from '../../src/services/weatherMapping';
 import { createNoiseTexture } from '../../src/renderer/noiseTexture';
+import { createThreadTexture, isThreadScene } from '../../src/renderer/threadTexture';
 import { SCENE_INDEX_MAP } from '../../src/renderer/sceneIndex';
 import { sceneFragmentShader, sceneVertexShader } from '../../src/renderer/shaders/sceneShader';
 
@@ -25,6 +26,7 @@ import { sceneFragmentShader, sceneVertexShader } from '../../src/renderer/shade
     uResolution: { value: new THREE.Vector2(width, height) },
     uCustomTex: { value: null },
     uNoiseTex: { value: createNoiseTexture() },
+    uThreadTex: { value: null as THREE.Texture | null },
     uHasCustomTex: number(),
     uSkyTop: vector(),
     uSkyHorizon: vector(),
@@ -60,6 +62,7 @@ import { sceneFragmentShader, sceneVertexShader } from '../../src/renderer/shade
     uniforms.uAmbientTint.value.set(...palette.ambientTint);
     uniforms.uStarVisibility.value = palette.starVisibility;
     uniforms.uSunElevation.value = palette.sunElevation;
+    if (isThreadScene(meta.id)) uniforms.uThreadTex.value = createThreadTexture(meta.id);
     material.defines.SCENE_ID = SCENE_INDEX_MAP[meta.id];
     material.needsUpdate = true;
     renderer.render(scene, camera);

@@ -20,6 +20,7 @@ export const sceneFragmentShader = /* glsl */ `
   #define uSceneId SCENE_ID
   uniform sampler2D uCustomTex;
   uniform sampler2D uNoiseTex;
+  uniform sampler2D uThreadTex;
   uniform float uHasCustomTex;
 
   // Time of day & atmosphere
@@ -251,6 +252,8 @@ export const sceneFragmentShader = /* glsl */ `
       col = renderStardustWaves(vUv, aspectUv, sky);
     } else if (uSceneId == 48) {
       col = renderGoldenNebula(vUv, aspectUv, sky);
+    } else if (uSceneId == 49) {
+      col = renderMultiverse(vUv, aspectUv, sky);
     }
 
     // Volumetric-style drifting fog overlay

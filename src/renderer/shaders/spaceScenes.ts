@@ -1055,4 +1055,25 @@ export const spaceScenesShader = /* glsl */ `
     col += starLayer(aspectUv, 24.0, 0.92, 0.0037) * 1.3;
     return tone(col);
   }
+
+  // --- Scene 49: Multiverse Threads ---
+  // The strands are painted once into uThreadTex (see threadTexture.ts)
+  vec3 renderMultiverse(vec2 uv, vec2 aspectUv, vec3 sky) {
+    // fill the screen without stretching the 16:9 picture
+    float screen = uResolution.x / max(1.0, uResolution.y);
+    vec2 t = (uv - 0.5) * vec2(min(1.0, screen / 1.7778), min(1.0, 1.7778 / screen));
+    t = t * 0.97 + 0.5;
+
+    // the strands sway slowly, like threads in a current
+    vec2 sway = vec2(noise(aspectUv * 3.0 + uTime * 0.07), noise(aspectUv * 3.0 - uTime * 0.06 + 9.0)) - 0.5;
+    vec3 col = texture2D(uThreadTex, t + sway * 0.012).rgb;
+
+    // pulses of energy travelling along the bright strands
+    float light = max(col.b, col.r);
+    float pulse = noise(vec2(aspectUv.x * 7.0 - uTime * 0.55, aspectUv.y * 11.0 + uTime * 0.12));
+    col *= 1.0 + smoothstep(0.55, 0.85, pulse) * smoothstep(0.2, 0.8, light) * 0.7;
+
+    col += starLayer(aspectUv + sway * 0.02, 120.0, 0.96, 0.0011) * 0.5;
+    return col;
+  }
 `;
