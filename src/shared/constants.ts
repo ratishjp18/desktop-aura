@@ -522,11 +522,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     },
   ],
   playlistEnabled: false,
-  playlist: [
-    { sceneId: 'galaxy-spiral', durationMinutes: 30 },
-    { sceneId: 'saturn-rings', durationMinutes: 30 },
-    { sceneId: 'black-hole-accretion', durationMinutes: 30 },
-  ],
+  playlistMinutes: 30,
   cachedWeather: null,
 };
 

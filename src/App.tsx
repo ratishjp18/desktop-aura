@@ -73,21 +73,14 @@ const ControlPanelApp: React.FC = () => {
     return undefined;
   }, [config.weatherMode, stepRandomWeather, stepCinematicMode]);
 
-  // Scheduled Wallpaper Playlist timer
+  // Favourites slideshow timer
   useEffect(() => {
-    if (!config.playlistEnabled || config.playlist.length === 0) return;
-    const currentIdx = config.playlist.findIndex(
-      (item) => item.sceneId === config.activeSceneId
-    );
-    const activeItem =
-      config.playlist[currentIdx >= 0 ? currentIdx : 0];
-    const ms = Math.max(1, activeItem.durationMinutes) * 60 * 1000;
-    const timer = setTimeout(() => {
-      const nextIdx = (currentIdx + 1) % config.playlist.length;
-      setScene(config.playlist[nextIdx].sceneId);
-    }, ms);
+    const { playlistEnabled, playlistMinutes, favorites, activeSceneId } = config;
+    if (!playlistEnabled || favorites.length < 2) return;
+    const next = favorites[(favorites.indexOf(activeSceneId) + 1) % favorites.length];
+    const timer = setTimeout(() => setScene(next), playlistMinutes * 60 * 1000);
     return () => clearTimeout(timer);
-  }, [config.playlistEnabled, config.playlist, config.activeSceneId, setScene]);
+  }, [config.playlistEnabled, config.playlistMinutes, config.favorites, config.activeSceneId, setScene]);
 
   const renderTab = () => {
     switch (activeTab) {

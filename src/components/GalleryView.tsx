@@ -1,8 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Check, ListMusic, Search, Star, Trash2, Upload } from 'lucide-react';
+import { Check, Search, Star, Trash2, Upload } from 'lucide-react';
 import { MAX_CUSTOM_IMAGES, SCENES, SCENE_MAP } from '../shared/constants';
 import { useAppStore } from '../store/useAppStore';
 import type { SceneCategory, SceneId, SceneMetadata } from '../shared/types';
+import { SlideshowBar } from './SlideshowBar';
 import { getScenePreviewThumbnails } from '../renderer/scenePreviewCache';
 
 const SCENE_GRADIENTS: Record<SceneId, string> = {
@@ -227,6 +228,8 @@ export const GalleryView: React.FC = () => {
         </div>
       </div>
 
+      <SlideshowBar />
+
       {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center gap-1.5">
         {FILTERS.map((f) => (
@@ -297,36 +300,6 @@ export const GalleryView: React.FC = () => {
             />
           );
         })}
-      </div>
-
-      {/* Scheduled Scene Playlist */}
-      <div className="acrylic-card rounded-2xl p-4 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-sky-500/15 flex items-center justify-center text-sky-400">
-            <ListMusic className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold text-slate-100">
-              Scheduled Wallpaper Playlist
-            </div>
-            <div className="text-xs text-slate-400">
-              Automatically rotates through Spiral Galaxy, Ringed Planet, and Black Hole every 30 min
-            </div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() =>
-            updateConfig({ playlistEnabled: !config.playlistEnabled })
-          }
-          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-            config.playlistEnabled
-              ? 'bg-sky-500 text-slate-950'
-              : 'bg-white/[0.07] text-slate-300 hover:bg-white/[0.12]'
-          }`}
-        >
-          {config.playlistEnabled ? 'Playlist Active' : 'Enable Playlist'}
-        </button>
       </div>
     </div>
   );

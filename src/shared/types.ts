@@ -157,11 +157,6 @@ export interface PerformanceSettings {
   lowPowerMode: boolean;
 }
 
-export interface PlaylistItem {
-  sceneId: SceneId;
-  durationMinutes: number;
-}
-
 export interface AppConfig {
   activeSceneId: SceneId;
   customImagePath: string | null;
@@ -185,7 +180,8 @@ export interface AppConfig {
   displayScenes: Record<number, SceneId>;
   customPresets: CustomWeatherPreset[];
   playlistEnabled: boolean;
-  playlist: PlaylistItem[];
+  /** How often the favourites slideshow changes the wallpaper */
+  playlistMinutes: number;
   cachedWeather: WeatherData | null;
 }
 

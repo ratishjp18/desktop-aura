@@ -47,10 +47,6 @@ export function normalizeConfig(raw: unknown): AppConfig {
   );
   if (current && !customImages.includes(current)) customImages.unshift(current);
 
-  const playlist = (Array.isArray(parsed.playlist) ? parsed.playlist : []).filter(
-    (item) => isScene(item?.sceneId) && Number.isFinite(item.durationMinutes)
-  );
-
   const presets = Array.isArray(parsed.customPresets)
     ? parsed.customPresets
         .filter(
@@ -65,7 +61,7 @@ export function normalizeConfig(raw: unknown): AppConfig {
   const city = parsed.selectedCity;
   const weather = parsed.cachedWeather;
 
-  return {
+  const result = {
     ...d,
     ...parsed,
     activeSceneId: isScene(parsed.activeSceneId) ? parsed.activeSceneId : d.activeSceneId,
@@ -90,7 +86,12 @@ export function normalizeConfig(raw: unknown): AppConfig {
       )
     ) as Record<number, SceneId>,
     customPresets: presets,
-    playlist: playlist.length > 0 ? playlist : d.playlist,
+    playlistMinutes:
+      Number.isFinite(parsed.playlistMinutes) && parsed.playlistMinutes! >= 1
+        ? parsed.playlistMinutes!
+        : d.playlistMinutes,
     cachedWeather: isObject(weather) ? weather : null,
   };
+  delete (result as { playlist?: unknown }).playlist;
+  return result;
 }

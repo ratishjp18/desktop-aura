@@ -55,11 +55,11 @@ describe('normalizeConfig', () => {
     const config = normalizeConfig({
       activeSceneId: 'rainy-metropolitan',
       displayScenes: { 1: 'japanese-street', 2: 'andromeda-core' },
-      playlist: [{ sceneId: 'misty-mountains', durationMinutes: 30 }],
+      playlistMinutes: -5,
     });
     expect(config.activeSceneId).toBe(DEFAULT_CONFIG.activeSceneId);
     expect(config.displayScenes).toEqual({ 2: 'andromeda-core' });
-    expect(config.playlist).toEqual(DEFAULT_CONFIG.playlist);
+    expect(config.playlistMinutes).toBe(DEFAULT_CONFIG.playlistMinutes);
   });
 
   it('repairs damaged values that would break rendering', () => {
