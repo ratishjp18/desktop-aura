@@ -269,7 +269,9 @@ function setupIpc(): void {
   ipcMain.handle('config:get', () => configStore.get());
 
   ipcMain.handle('config:save', (_e, nextConfig: AppConfig) => {
-    configStore.save(nextConfig);
+    // Apply/Restore own these two; a stale control panel must not undo a tray action
+    const { wallpaperApplied, previewMode } = configStore.get();
+    configStore.save({ ...nextConfig, wallpaperApplied, previewMode });
   });
 
   ipcMain.handle('displays:get', () => getDisplayInfos(configStore.get()));
@@ -421,6 +423,8 @@ if (!gotLock) {
       createOrAttachWallpaperWindows();
     }
   });
+
+  app.on('will-quit', () => configStore?.flush());
 
   app.on('window-all-closed', () => {
     // Keep alive in system tray on Windows

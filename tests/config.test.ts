@@ -1,3 +1,4 @@
+import { normalizeConfig } from '../src/shared/config';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, SCENES, SCENE_MAP } from '../src/shared/constants';
 
@@ -28,5 +29,39 @@ describe('Configuration & Scene Presets', () => {
     expect(DEFAULT_CONFIG.performance.pauseOnFullscreen).toBe(false);
     expect(DEFAULT_CONFIG.performance.pauseOnGames).toBe(false);
     expect(DEFAULT_CONFIG.effects.rainIntensity).toBeGreaterThan(0);
+  });
+});
+
+describe('normalizeConfig', () => {
+  it('drops scene ids that no longer exist', () => {
+    const config = normalizeConfig({
+      activeSceneId: 'rainy-metropolitan',
+      displayScenes: { 1: 'japanese-street', 2: 'andromeda-core' },
+      playlist: [{ sceneId: 'misty-mountains', durationMinutes: 30 }],
+    });
+    expect(config.activeSceneId).toBe(DEFAULT_CONFIG.activeSceneId);
+    expect(config.displayScenes).toEqual({ 2: 'andromeda-core' });
+    expect(config.playlist).toEqual(DEFAULT_CONFIG.playlist);
+  });
+
+  it('repairs damaged values that would break rendering', () => {
+    const config = normalizeConfig({
+      manualTimeOfDay: 'noon',
+      effects: { rainIntensity: null, blur: 0.5 },
+      performance: { targetFps: 0 },
+      customPresets: 'oops',
+      selectedCity: null,
+    });
+    expect(config.manualTimeOfDay).toBe(DEFAULT_CONFIG.manualTimeOfDay);
+    expect(config.effects.rainIntensity).toBe(DEFAULT_CONFIG.effects.rainIntensity);
+    expect(config.effects.blur).toBe(0.5);
+    expect(config.performance.targetFps).toBe(DEFAULT_CONFIG.performance.targetFps);
+    expect(config.customPresets).toEqual(DEFAULT_CONFIG.customPresets);
+    expect(config.selectedCity).toEqual(DEFAULT_CONFIG.selectedCity);
+  });
+
+  it('handles a config that is not an object', () => {
+    expect(normalizeConfig(null)).toEqual(DEFAULT_CONFIG);
+    expect(normalizeConfig('[]')).toEqual(DEFAULT_CONFIG);
   });
 });

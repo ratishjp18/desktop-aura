@@ -14,6 +14,7 @@ import type {
   WeatherMode,
 } from '../shared/types';
 import { DEFAULT_CONFIG } from '../shared/constants';
+import { normalizeConfig } from '../shared/config';
 import {
   computeTimeOfDayPhase,
   mapWeatherToEffects,
@@ -107,14 +108,7 @@ function persistConfig(config: AppConfig) {
 function loadLocalConfig(): AppConfig {
   try {
     const raw = localStorage.getItem('weather-aura-config');
-    if (!raw) return DEFAULT_CONFIG;
-    const parsed = JSON.parse(raw) as Partial<AppConfig>;
-    return {
-      ...DEFAULT_CONFIG,
-      ...parsed,
-      effects: { ...DEFAULT_CONFIG.effects, ...(parsed.effects ?? {}) },
-      performance: { ...DEFAULT_CONFIG.performance, ...(parsed.performance ?? {}) },
-    };
+    return raw ? normalizeConfig(JSON.parse(raw)) : DEFAULT_CONFIG;
   } catch {
     return DEFAULT_CONFIG;
   }
@@ -167,12 +161,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         bridge.getDisplays(),
         bridge.getMetrics(),
       ]);
-      const merged: AppConfig = {
-        ...DEFAULT_CONFIG,
-        ...remoteConfig,
-        effects: { ...DEFAULT_CONFIG.effects, ...(remoteConfig.effects ?? {}) },
-        performance: { ...DEFAULT_CONFIG.performance, ...(remoteConfig.performance ?? {}) },
-      };
+      const merged = normalizeConfig(remoteConfig);
       set({
         config: merged,
         weather: merged.cachedWeather,
@@ -308,13 +297,14 @@ export const useAppStore = create<AppState>((set, get) => ({
         selectedCity.country
       );
 
+      const latest = get().config;
       const nextEffects =
-        config.weatherMode === 'realtime' && config.linkEffectsToWeather
-          ? mapWeatherToEffects(fresh.condition, fresh, config.effects)
-          : config.effects;
+        latest.weatherMode === 'realtime' && latest.linkEffectsToWeather
+          ? mapWeatherToEffects(fresh.condition, fresh, latest.effects)
+          : latest.effects;
 
       const updatedConfig: AppConfig = {
-        ...config,
+        ...latest,
         cachedWeather: fresh,
         effects: nextEffects,
       };
