@@ -163,7 +163,7 @@ export const HomeView: React.FC = () => {
             </button>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Automatically shifts weather every 90 seconds in Random mode, or pick your own condition and sky phase on the Weather page.
+            Turn on Random to change the weather automatically every 90 seconds, or set it yourself with Quick Intensity.
           </p>
         </div>
 

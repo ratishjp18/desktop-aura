@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  CloudSun,
   Cpu,
   Home,
   Images,
@@ -12,7 +11,6 @@ import { useAppStore, type SidebarTab } from '../store/useAppStore';
 const NAV_ITEMS: Array<{ id: SidebarTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'gallery', label: 'Wallpaper Gallery', icon: Images },
-  { id: 'weather', label: 'Weather', icon: CloudSun },
   { id: 'displays', label: 'Displays', icon: Monitor },
   { id: 'performance', label: 'Performance', icon: Cpu },
   { id: 'settings', label: 'Settings', icon: Settings },

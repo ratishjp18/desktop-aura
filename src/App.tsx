@@ -6,7 +6,6 @@ import { TitleBar } from './components/TitleBar';
 import { Sidebar } from './components/Sidebar';
 import { HomeView } from './components/HomeView';
 import { GalleryView } from './components/GalleryView';
-import { WeatherView } from './components/WeatherView';
 import { DisplaysView } from './components/DisplaysView';
 import { PerformanceView } from './components/PerformanceView';
 import { SettingsView } from './components/SettingsView';
@@ -88,8 +87,6 @@ const ControlPanelApp: React.FC = () => {
         return <HomeView />;
       case 'gallery':
         return <GalleryView />;
-      case 'weather':
-        return <WeatherView />;
       case 'displays':
         return <DisplaysView />;
       case 'performance':

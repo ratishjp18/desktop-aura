@@ -20,4 +20,4 @@ Desktop Aura is separated into independent, strongly typed modules:
 
 ## 4. State & Control Panel UI (`src/store/`, `src/components/`)
 - `useAppStore.ts`: Zustand store synchronizing UI state, Electron IPC broadcasts, and local storage fallback.
-- Windows 11-inspired acrylic dark UI (`Home`, `Wallpaper Gallery`, `Weather`, `Effects`, `Displays`, `Performance`, `Settings`).
+- Windows 11-inspired acrylic dark UI (`Home`, `Wallpaper Gallery`, `Displays`, `Performance`, `Settings`).

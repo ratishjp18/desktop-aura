@@ -100,8 +100,8 @@ export const SettingsView: React.FC = () => {
         <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
         <div className="text-xs text-slate-400 leading-relaxed">
           <strong className="text-slate-200">Desktop Aura v1.1.0</strong> — Your desktop, a window to the universe.
-          Open-source live space wallpapers for Windows, with real-time weather from
-          Open-Meteo. Licensed under MIT.
+          Open-source live space wallpapers for Windows, with glass rain and weather
+          effects. Licensed under MIT.
         </div>
       </div>
     </div>

@@ -28,7 +28,6 @@ import {
 export type SidebarTab =
   | 'home'
   | 'gallery'
-  | 'weather'
   | 'displays'
   | 'performance'
   | 'settings';

@@ -9,7 +9,7 @@ Desktop Aura is an open-source live wallpaper app for Windows. It puts animated 
 - **33 space wallpapers**: planets, nebulas, galaxies, stars, comets and cosmic phenomena, all drawn live by shaders, with blinking stars.
 - **Your own pictures**: keep up to 6 custom images.
 - **Gallery**: categories, search, favourites and a favourites slideshow.
-- **Weather and glass rain**: real-time Open-Meteo data, raindrops, snow, fog and lightning, with time-of-day lighting.
+- **Weather and glass rain**: raindrops, fog and wind that you set on the Home page, or let change at random.
 - **Multiple monitors**: one wallpaper everywhere, or a different one on each.
 - **Light on your computer**: pauses when the desktop is covered and lowers the frame rate on battery.
 
