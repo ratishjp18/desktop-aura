@@ -188,6 +188,7 @@ export interface AppConfig {
   playlistEnabled: boolean;
   /** How often the favourites slideshow changes the wallpaper */
   playlistMinutes: number;
+  playlistShuffle: boolean;
   cachedWeather: WeatherData | null;
 }
 

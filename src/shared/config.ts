@@ -94,6 +94,7 @@ export function normalizeConfig(raw: unknown): AppConfig {
       Number.isFinite(parsed.playlistMinutes) && parsed.playlistMinutes! >= 1
         ? parsed.playlistMinutes!
         : d.playlistMinutes,
+    playlistShuffle: parsed.playlistShuffle === true,
     cachedWeather: isObject(weather) ? weather : null,
   };
   delete (result as { playlist?: unknown }).playlist;

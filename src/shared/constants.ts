@@ -561,6 +561,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   ],
   playlistEnabled: false,
   playlistMinutes: 30,
+  playlistShuffle: false,
   cachedWeather: null,
 };
 

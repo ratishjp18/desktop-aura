@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { nextWallpaper } from './shared/slideshow';
 import { useAppStore } from './store/useAppStore';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TitleBar } from './components/TitleBar';
@@ -57,14 +58,22 @@ const ControlPanelApp: React.FC = () => {
     };
   }, [hydrateFromElectron, tickClock, setMetrics]);
 
-  // Favourites slideshow timer
+  // Slideshow timer
   useEffect(() => {
-    const { playlistEnabled, playlistMinutes, favorites, activeSceneId } = config;
-    if (!playlistEnabled || favorites.length < 2) return;
-    const next = favorites[(favorites.indexOf(activeSceneId) + 1) % favorites.length];
-    const timer = setTimeout(() => setScene(next), playlistMinutes * 60 * 1000);
+    if (!config.playlistEnabled) return;
+    const timer = setTimeout(() => {
+      const next = nextWallpaper(config);
+      if (next) setScene(next);
+    }, config.playlistMinutes * 60 * 1000);
     return () => clearTimeout(timer);
-  }, [config.playlistEnabled, config.playlistMinutes, config.favorites, config.activeSceneId, setScene]);
+  }, [
+    config.playlistEnabled,
+    config.playlistMinutes,
+    config.playlistShuffle,
+    config.favorites,
+    config.activeSceneId,
+    setScene,
+  ]);
 
   const renderTab = () => {
     switch (activeTab) {
