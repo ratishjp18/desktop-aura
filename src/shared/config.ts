@@ -64,6 +64,7 @@ export function normalizeConfig(raw: unknown): AppConfig {
     activeSceneId: isScene(parsed.activeSceneId) ? parsed.activeSceneId : d.activeSceneId,
     customImagePath:
       typeof parsed.customImagePath === 'string' ? parsed.customImagePath : null,
+    favorites: (Array.isArray(parsed.favorites) ? parsed.favorites : []).filter(isScene),
     manualCondition: has(WEATHER_CONDITION_LABELS, parsed.manualCondition)
       ? parsed.manualCondition!
       : d.manualCondition,

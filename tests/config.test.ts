@@ -83,3 +83,10 @@ describe('normalizeConfig', () => {
     expect(normalizeConfig('[]')).toEqual(DEFAULT_CONFIG);
   });
 });
+
+describe('favourites', () => {
+  it('keeps only favourites that still exist', () => {
+    const config = normalizeConfig({ favorites: ['wormhole', 'rainy-metropolitan', 5] });
+    expect(config.favorites).toEqual(['wormhole']);
+  });
+});

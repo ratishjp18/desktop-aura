@@ -34,12 +34,14 @@ export type SceneId =
   | 'stardust-waves'
   | 'golden-nebula';
 
+export type SceneCategory = 'planets' | 'nebulas' | 'galaxies' | 'stars' | 'cosmic' | 'custom';
+
 export interface SceneMetadata {
   id: SceneId;
   name: string;
   subtitle: string;
   description: string;
-  category: 'space' | 'custom';
+  category: SceneCategory;
   defaultWeather: WeatherCondition;
   recommendedTimeOfDay?: TimeOfDayPhase;
   accentColor: string;
@@ -163,6 +165,7 @@ export interface PlaylistItem {
 export interface AppConfig {
   activeSceneId: SceneId;
   customImagePath: string | null;
+  favorites: SceneId[];
   weatherMode: WeatherMode;
   manualCondition: WeatherCondition;
   manualTimeOfDay: TimeOfDayPhase;
