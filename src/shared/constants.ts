@@ -7,6 +7,8 @@ import type {
   WeatherCondition,
 } from './types';
 
+export const MAX_CUSTOM_IMAGES = 6;
+
 export const SCENES: SceneMetadata[] = [
   {
     id: 'custom-image',
@@ -25,7 +27,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Cratered blood moon in deep starlight',
     description:
       'A glowing crimson eclipsed moon suspended in a rich starfield with subtle cosmic dust.',
-    category: 'space',
+    category: 'planets',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#fb7185',
@@ -37,7 +39,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Active galactic core with twin plasma beams',
     description:
       'A radiant supermassive quasar launching twin high-energy plasma jets across infinite space.',
-    category: 'space',
+    category: 'galaxies',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#38bdf8',
@@ -49,7 +51,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Orbiting moon & giant ringed exoplanet',
     description:
       'A crescent moon orbiting in the foreground of a sweeping ringed exoplanet and starfield.',
-    category: 'space',
+    category: 'planets',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#fbbf24',
@@ -61,7 +63,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Expanding luminous shell of stardust',
     description:
       'Shockwave filaments of cyan, magenta, and gold gas expanding outward from a newborn stellar core.',
-    category: 'space',
+    category: 'nebulas',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#e879f9',
@@ -73,7 +75,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Worlds & moons along a cosmic orbital arc',
     description:
       'Multiple distant planets and moons aligned along a glowing orbital path in deep space.',
-    category: 'space',
+    category: 'planets',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#818cf8',
@@ -85,7 +87,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Neutron star with magnetic field arcs',
     description:
       'A fast-spinning neutron star radiating luminous cyan-violet magnetic field loops and starlight.',
-    category: 'space',
+    category: 'stars',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#22d3ee',
@@ -96,8 +98,8 @@ export const SCENES: SceneMetadata[] = [
     name: 'Aurora Borealis',
     subtitle: 'Dancing northern lights in polar starlight',
     description:
-      'Shimmering emerald and violet aurora curtains rippling across a crisp polar night sky.',
-    category: 'space',
+      'Shimmering emerald and violet aurora curtains rising from the glowing edge of a planet seen from orbit.',
+    category: 'cosmic',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#34d399',
@@ -109,7 +111,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Deep-space starfields & glowing gas clouds',
     description:
       'Layered volumetric-style interstellar dust clouds, pulsing star clusters, and serene deep-space color gradients.',
-    category: 'space',
+    category: 'nebulas',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#a78bfa',
@@ -117,11 +119,11 @@ export const SCENES: SceneMetadata[] = [
   },
   {
     id: 'saturn-rings',
-    name: 'Ringed Planet Horizon',
-    subtitle: 'Giant ringed gas world over an alien moon',
+    name: 'Ringed Planet',
+    subtitle: 'Giant ringed gas world and its moons',
     description:
-      'A luminous ringed planet rising above a cratered moon ridge surrounded by deep-space starfields.',
-    category: 'space',
+      'A luminous ringed planet and its small moons drifting in a deep-space starfield.',
+    category: 'planets',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#eab308',
@@ -133,7 +135,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Total eclipse with shimmering plasma corona',
     description:
       'A darkened moon disc eclipsing the sun, radiating ethereal corona rays and diamond-ring starlight.',
-    category: 'space',
+    category: 'stars',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#fb923c',
@@ -145,7 +147,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Rotating luminous spiral arms & star core',
     description:
       'Sweeping cosmic spiral arms of starlight and stardust drifting slowly across infinite deep space.',
-    category: 'space',
+    category: 'galaxies',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#38bdf8',
@@ -157,7 +159,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Twin suns rising over a distant alien world',
     description:
       'An amber giant and blue dwarf star illuminating a rocky exoplanet horizon across deep space.',
-    category: 'space',
+    category: 'planets',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#f97316',
@@ -168,8 +170,8 @@ export const SCENES: SceneMetadata[] = [
     name: 'Frozen Moon Horizon',
     subtitle: 'Giant icy world above a starlit moon',
     description:
-      'A massive cyan-banded gas giant looming over an icy alien moon ridge in crisp starlight.',
-    category: 'space',
+      'A massive cyan-banded gas giant looming over the curved edge of an icy moon in crisp starlight.',
+    category: 'planets',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#22d3ee',
@@ -181,7 +183,7 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Golden-violet galactic core & star clouds',
     description:
       'Tilted luminous galactic core surrounded by dense starfields and sweeping cosmic dust lanes.',
-    category: 'space',
+    category: 'galaxies',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#c084fc',
@@ -193,11 +195,227 @@ export const SCENES: SceneMetadata[] = [
     subtitle: 'Relativistic accretion disk & photon ring',
     description:
       'Glowing golden-amber plasma orbiting a supermassive event horizon with gravitational lensing.',
-    category: 'space',
+    category: 'cosmic',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
     accentColor: '#fbbf24',
     tags: ['Space', 'Black Hole', 'Cosmos'],
+  },
+  {
+    id: 'great-comet',
+    name: 'Great Comet',
+    subtitle: 'Twin tails over a dark ridge',
+    description:
+      'A bright comet trailing a golden dust tail and a blue ion tail across the stars.',
+    category: 'stars',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#60a5fa',
+    tags: ['Space', 'Comet'],
+  },
+  {
+    id: 'earthrise',
+    name: 'Earthrise',
+    subtitle: 'Our planet above the lunar horizon',
+    description:
+      'A cloud-swirled Earth rising over the grey, cratered surface of the Moon.',
+    category: 'planets',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#38bdf8',
+    tags: ['Space', 'Earth'],
+  },
+  {
+    id: 'dust-pillars',
+    name: 'Pillars of Dust',
+    subtitle: 'Towering clouds where stars are born',
+    description:
+      'Dark columns of interstellar dust with glowing edges against a teal and gold nebula.',
+    category: 'nebulas',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#2dd4bf',
+    tags: ['Space', 'Nebula'],
+  },
+  {
+    id: 'meteor-shower',
+    name: 'Meteor Shower',
+    subtitle: 'Shooting stars over silent hills',
+    description:
+      'Meteors streaking through a violet night sky, one after another.',
+    category: 'stars',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#a78bfa',
+    tags: ['Space', 'Meteors'],
+  },
+  {
+    id: 'wormhole',
+    name: 'Wormhole',
+    subtitle: 'A swirling tunnel through space',
+    description:
+      'Light and plasma spiralling into a bright passage through spacetime.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#818cf8',
+    tags: ['Space', 'Wormhole'],
+  },
+  {
+    id: 'star-cluster',
+    name: 'Globular Star Cluster',
+    subtitle: 'Thousands of suns in one swarm',
+    description:
+      'A dense ball of blinking blue and golden stars gathered around a glowing core.',
+    category: 'stars',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#fde68a',
+    tags: ['Space', 'Stars'],
+  },
+  {
+    id: 'colliding-galaxies',
+    name: 'Colliding Galaxies',
+    subtitle: 'Two spirals caught in a slow dance',
+    description:
+      'A blue galaxy and a rose galaxy joined by a bridge of stars and gas.',
+    category: 'galaxies',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#f472b6',
+    tags: ['Space', 'Galaxy'],
+  },
+  {
+    id: 'solar-surface',
+    name: 'Solar Surface',
+    subtitle: 'Boiling plasma and fiery loops',
+    description:
+      'The edge of a churning sun, with prominences arching into space.',
+    category: 'stars',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#fb923c',
+    tags: ['Space', 'Sun'],
+  },
+  {
+    id: 'asteroid-belt',
+    name: 'Asteroid Belt',
+    subtitle: 'Drifting rocks near a rust world',
+    description:
+      'Layers of tumbling asteroids sliding past a banded orange planet.',
+    category: 'planets',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#f59e0b',
+    tags: ['Space', 'Asteroids'],
+  },
+  {
+    id: 'milky-way',
+    name: 'Milky Way Over Still Water',
+    subtitle: 'Our galaxy mirrored in calm water',
+    description:
+      'The star-filled band of the Milky Way with dark dust lanes over a quiet lake.',
+    category: 'galaxies',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#93c5fd',
+    tags: ['Space', 'Galaxy'],
+  },
+  {
+    id: 'emerald-veil',
+    name: 'Emerald Veil Nebula',
+    subtitle: 'Silken ribbons of green and blue gas',
+    description:
+      'Flowing veils of emerald and sapphire gas drifting between bright stars.',
+    category: 'nebulas',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#34d399',
+    tags: ['Space', 'Nebula'],
+  },
+  {
+    id: 'rose-nebula',
+    name: 'Rose Nebula',
+    subtitle: 'A cosmic bloom of crimson petals',
+    description:
+      'Layered crimson and violet gas folding around a young blue star cluster.',
+    category: 'nebulas',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#fb7185',
+    tags: ['Space', 'Nebula'],
+  },
+  {
+    id: 'hyperspace',
+    name: 'Hyperspace Jump',
+    subtitle: 'Starlight stretching past at speed',
+    description:
+      'Streaks of blue and violet light rushing outward from a bright point ahead.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#60a5fa',
+    tags: ['Space', 'Warp'],
+  },
+  {
+    id: 'cosmic-whirlpool',
+    name: 'Cosmic Whirlpool',
+    subtitle: 'A turning spiral of coloured gas',
+    description:
+      'Violet, blue and coral clouds slowly swirling into a glowing centre.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#c084fc',
+    tags: ['Space', 'Vortex'],
+  },
+  {
+    id: 'seven-sisters',
+    name: 'Seven Sisters Cluster',
+    subtitle: 'Blue giants wrapped in mist',
+    description:
+      'Seven brilliant blue stars shining through wisps of reflected light.',
+    category: 'stars',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#93c5fd',
+    tags: ['Space', 'Stars'],
+  },
+  {
+    id: 'aurora-crown',
+    name: 'Aurora Crown',
+    subtitle: 'Northern lights seen from below',
+    description:
+      'Rings of green and violet aurora bursting outward directly overhead.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#4ade80',
+    tags: ['Space', 'Aurora'],
+  },
+  {
+    id: 'stardust-waves',
+    name: 'Stardust Waves',
+    subtitle: 'Glowing ribbons of drifting sparks',
+    description:
+      'Waves of cyan and rose light carrying glittering stardust across the sky.',
+    category: 'cosmic',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#22d3ee',
+    tags: ['Space', 'Stardust'],
+  },
+  {
+    id: 'golden-nebula',
+    name: 'Golden Nebula',
+    subtitle: 'Amber clouds and dark dust lanes',
+    description:
+      'Rich gold and copper gas laced with teal filaments and deep shadows.',
+    category: 'nebulas',
+    defaultWeather: 'clear',
+    recommendedTimeOfDay: 'midnight',
+    accentColor: '#fbbf24',
+    tags: ['Space', 'Nebula'],
   },
 ];
 
@@ -230,6 +448,9 @@ export const DEFAULT_EFFECTS: EffectSettings = {
 export const DEFAULT_CONFIG: AppConfig = {
   activeSceneId: 'galaxy-spiral',
   customImagePath: null,
+  customImages: [],
+  favorites: [],
+  settingsVersion: 2,
   weatherMode: 'manual',
   manualCondition: 'rain',
   manualTimeOfDay: 'night',
@@ -253,8 +474,9 @@ export const DEFAULT_CONFIG: AppConfig = {
     pauseOnFullscreen: false,
     pauseOnGames: false,
     pauseOnDisplayOff: false,
-    pauseWhenCovered: false,
+    pauseWhenCovered: true,
     lowPowerMode: true,
+    lowerFpsOnBattery: true,
   },
   launchAtStartup: false,
   startMinimized: false,
@@ -302,11 +524,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     },
   ],
   playlistEnabled: false,
-  playlist: [
-    { sceneId: 'galaxy-spiral', durationMinutes: 30 },
-    { sceneId: 'saturn-rings', durationMinutes: 30 },
-    { sceneId: 'black-hole-accretion', durationMinutes: 30 },
-  ],
+  playlistMinutes: 30,
   cachedWeather: null,
 };
 

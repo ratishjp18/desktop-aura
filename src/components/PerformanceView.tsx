@@ -152,6 +152,18 @@ export const PerformanceView: React.FC = () => {
           onChange={(v) => setPerformance({ batterySaver: v })}
         />
         <ToggleRow
+          title="Lower Frame Rate on Battery"
+          desc="Draws at 30 FPS or less while unplugged"
+          checked={perf.lowerFpsOnBattery}
+          onChange={(v) => setPerformance({ lowerFpsOnBattery: v })}
+        />
+        <ToggleRow
+          title="Pause When a Window Covers the Desktop"
+          desc="Stops drawing while a maximised window hides the wallpaper"
+          checked={perf.pauseWhenCovered}
+          onChange={(v) => setPerformance({ pauseWhenCovered: v })}
+        />
+        <ToggleRow
           title="Pause When Fullscreen Apps Are Open"
           desc="Suspends WebGL rendering while watching fullscreen video or apps"
           checked={perf.pauseOnFullscreen}

@@ -7,26 +7,9 @@ import type {
 } from '../shared/types';
 import { getTimePalette } from '../services/weatherMapping';
 import { sceneVertexShader, sceneFragmentShader } from './shaders/sceneShader';
+import { createNoiseTexture } from './noiseTexture';
+import { SCENE_INDEX_MAP } from './sceneIndex';
 import { rainGlassVertexShader, rainGlassFragmentShader } from './shaders/rainGlassShader';
-
-const SCENE_INDEX_MAP: Record<SceneId, number> = {
-  'custom-image': 9,
-  'aurora-borealis': 10,
-  'cosmic-nebula': 13,
-  'saturn-rings': 17,
-  'solar-eclipse': 18,
-  'galaxy-spiral': 19,
-  'binary-sun-planet': 20,
-  'ice-moon-europa': 21,
-  'andromeda-core': 22,
-  'black-hole-accretion': 23,
-  'blood-moon-eclipse': 25,
-  'quasar-jet': 26,
-  'exoplanet-ring-moon': 27,
-  'supernova-remnant': 28,
-  'planetary-alignment': 29,
-  'pulsar-magnetosphere': 30,
-};
 
 export class WallpaperEngine {
   private renderer: THREE.WebGLRenderer;
@@ -42,6 +25,8 @@ export class WallpaperEngine {
   private customTexture: THREE.Texture | null = null;
   private currentCustomImagePath: string | null = null;
   private disposed = false;
+  private fadeImage: HTMLImageElement | null = null;
+  private readonly noiseTexture = createNoiseTexture();
 
   private rafId: number | null = null;
   private lastFrameTime = 0;
@@ -117,13 +102,14 @@ export class WallpaperEngine {
     this.sceneMaterial = new THREE.ShaderMaterial({
       vertexShader: sceneVertexShader,
       fragmentShader: sceneFragmentShader,
+      defines: { SCENE_ID: SCENE_INDEX_MAP['galaxy-spiral'] },
       depthWrite: false,
       depthTest: false,
       uniforms: {
         uTime: { value: 0 },
         uResolution: { value: new THREE.Vector2(1280, 720) },
-        uSceneId: { value: 0 },
         uCustomTex: { value: null },
+        uNoiseTex: { value: this.noiseTexture },
         uHasCustomTex: { value: 0 },
         uSkyTop: { value: this.currentSkyTop.clone() },
         uSkyHorizon: { value: this.currentSkyHorizon.clone() },
@@ -171,7 +157,8 @@ export class WallpaperEngine {
     this.width = Math.max(2, Math.floor(width));
     this.height = Math.max(2, Math.floor(height));
 
-    const scale = this.computeEffectiveScale();
+    // Render at the screen's real pixels, so scaled Windows displays are not blurry
+    const scale = this.computeEffectiveScale() * Math.min(2, window.devicePixelRatio || 1);
     const rw = Math.max(2, Math.floor(this.width * scale));
     const rh = Math.max(2, Math.floor(this.height * scale));
 
@@ -190,7 +177,37 @@ export class WallpaperEngine {
   }
 
   public setScene(sceneId: SceneId): void {
-    this.sceneMaterial.uniforms.uSceneId.value = SCENE_INDEX_MAP[sceneId] ?? 0;
+    const id = SCENE_INDEX_MAP[sceneId] ?? SCENE_INDEX_MAP['galaxy-spiral'];
+    if (this.sceneMaterial.defines.SCENE_ID === id) return;
+    this.fadeFromCurrentFrame();
+    this.sceneMaterial.defines.SCENE_ID = id;
+    this.sceneMaterial.needsUpdate = true;
+  }
+
+  /** Holds the old picture over the canvas and fades it away once the new one is drawn. */
+  private fadeFromCurrentFrame(): void {
+    const canvas = this.renderer.domElement;
+    const parent = canvas.parentElement;
+    if (!parent || this.elapsedTime === 0) return;
+
+    this.fadeImage?.remove();
+    const image = document.createElement('img');
+    image.src = canvas.toDataURL('image/jpeg', 0.92);
+    image.alt = '';
+    image.style.cssText =
+      'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity 900ms ease';
+    canvas.after(image);
+    this.fadeImage = image;
+
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (this.disposed) return;
+        // Draw now, so the new scene is ready even while the wallpaper is paused
+        this.renderFrame(0);
+        image.style.opacity = '0';
+        window.setTimeout(() => image.remove(), 1000);
+      })
+    );
   }
 
   public setEffects(effects: EffectSettings): void {
@@ -431,12 +448,14 @@ export class WallpaperEngine {
 
   public dispose(): void {
     this.disposed = true;
+    this.fadeImage?.remove();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
     this.customTexture?.dispose();
     this.renderTarget.dispose();
+    this.noiseTexture.dispose();
     this.quadGeo.dispose();
     this.sceneMaterial.dispose();
     this.glassMaterial.dispose();

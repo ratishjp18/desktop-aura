@@ -14,14 +14,34 @@ export type SceneId =
   | 'exoplanet-ring-moon'
   | 'supernova-remnant'
   | 'planetary-alignment'
-  | 'pulsar-magnetosphere';
+  | 'pulsar-magnetosphere'
+  | 'great-comet'
+  | 'earthrise'
+  | 'dust-pillars'
+  | 'meteor-shower'
+  | 'wormhole'
+  | 'star-cluster'
+  | 'colliding-galaxies'
+  | 'solar-surface'
+  | 'asteroid-belt'
+  | 'milky-way'
+  | 'emerald-veil'
+  | 'rose-nebula'
+  | 'hyperspace'
+  | 'cosmic-whirlpool'
+  | 'seven-sisters'
+  | 'aurora-crown'
+  | 'stardust-waves'
+  | 'golden-nebula';
+
+export type SceneCategory = 'planets' | 'nebulas' | 'galaxies' | 'stars' | 'cosmic' | 'custom';
 
 export interface SceneMetadata {
   id: SceneId;
   name: string;
   subtitle: string;
   description: string;
-  category: 'space' | 'custom';
+  category: SceneCategory;
   defaultWeather: WeatherCondition;
   recommendedTimeOfDay?: TimeOfDayPhase;
   accentColor: string;
@@ -135,16 +155,17 @@ export interface PerformanceSettings {
   pauseOnDisplayOff: boolean;
   pauseWhenCovered: boolean;
   lowPowerMode: boolean;
-}
-
-export interface PlaylistItem {
-  sceneId: SceneId;
-  durationMinutes: number;
+  lowerFpsOnBattery: boolean;
 }
 
 export interface AppConfig {
   activeSceneId: SceneId;
   customImagePath: string | null;
+  /** Every imported image; customImagePath is the one in use */
+  customImages: string[];
+  favorites: SceneId[];
+  /** Raised when a default changes and saved settings need updating once */
+  settingsVersion: number;
   weatherMode: WeatherMode;
   manualCondition: WeatherCondition;
   manualTimeOfDay: TimeOfDayPhase;
@@ -162,7 +183,8 @@ export interface AppConfig {
   displayScenes: Record<number, SceneId>;
   customPresets: CustomWeatherPreset[];
   playlistEnabled: boolean;
-  playlist: PlaylistItem[];
+  /** How often the favourites slideshow changes the wallpaper */
+  playlistMinutes: number;
   cachedWeather: WeatherData | null;
 }
 

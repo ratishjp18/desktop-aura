@@ -1,5 +1,6 @@
 import {
   DEFAULT_CONFIG,
+  MAX_CUSTOM_IMAGES,
   SCENE_MAP,
   TIME_OF_DAY_LABELS,
   WEATHER_CONDITION_LABELS,
@@ -40,9 +41,14 @@ export function normalizeConfig(raw: unknown): AppConfig {
     performance.targetFps = d.performance.targetFps;
   }
 
-  const playlist = (Array.isArray(parsed.playlist) ? parsed.playlist : []).filter(
-    (item) => isScene(item?.sceneId) && Number.isFinite(item.durationMinutes)
+  // Settings saved before version 2 get the new pause-when-covered default once
+  if (isObject(raw) && !parsed.settingsVersion) performance.pauseWhenCovered = true;
+
+  const current = typeof parsed.customImagePath === 'string' ? parsed.customImagePath : null;
+  const customImages = (Array.isArray(parsed.customImages) ? parsed.customImages : []).filter(
+    (image) => typeof image === 'string'
   );
+  if (current && !customImages.includes(current)) customImages.unshift(current);
 
   const presets = Array.isArray(parsed.customPresets)
     ? parsed.customPresets
@@ -58,12 +64,14 @@ export function normalizeConfig(raw: unknown): AppConfig {
   const city = parsed.selectedCity;
   const weather = parsed.cachedWeather;
 
-  return {
+  const result = {
     ...d,
     ...parsed,
     activeSceneId: isScene(parsed.activeSceneId) ? parsed.activeSceneId : d.activeSceneId,
-    customImagePath:
-      typeof parsed.customImagePath === 'string' ? parsed.customImagePath : null,
+    customImagePath: current,
+    customImages: customImages.slice(0, MAX_CUSTOM_IMAGES),
+    favorites: (Array.isArray(parsed.favorites) ? parsed.favorites : []).filter(isScene),
+    settingsVersion: d.settingsVersion,
     manualCondition: has(WEATHER_CONDITION_LABELS, parsed.manualCondition)
       ? parsed.manualCondition!
       : d.manualCondition,
@@ -82,7 +90,12 @@ export function normalizeConfig(raw: unknown): AppConfig {
       )
     ) as Record<number, SceneId>,
     customPresets: presets,
-    playlist: playlist.length > 0 ? playlist : d.playlist,
+    playlistMinutes:
+      Number.isFinite(parsed.playlistMinutes) && parsed.playlistMinutes! >= 1
+        ? parsed.playlistMinutes!
+        : d.playlistMinutes,
     cachedWeather: isObject(weather) ? weather : null,
   };
+  delete (result as { playlist?: unknown }).playlist;
+  return result;
 }

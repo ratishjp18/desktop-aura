@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { WallpaperEngine } from '../renderer/WallpaperEngine';
+import { useOnBattery } from './useOnBattery';
 import type {
   EffectSettings,
   PerformanceSettings,
@@ -37,6 +38,7 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
   // Bumped to rebuild the engine on a fresh canvas after a WebGL failure
   const [generation, setGeneration] = useState(0);
   const [failed, setFailed] = useState(false);
+  const onBattery = useOnBattery();
   const interactiveRef = useRef(interactive);
   interactiveRef.current = interactive;
 
@@ -135,8 +137,12 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
   }, [timeOfDay]);
 
   useEffect(() => {
-    engineRef.current?.setPerformance(performance);
-  }, [performance]);
+    engineRef.current?.setPerformance(
+      onBattery && performance.lowerFpsOnBattery
+        ? { ...performance, targetFps: performance.targetFps === 60 ? 30 : performance.targetFps }
+        : performance
+    );
+  }, [performance, onBattery, generation]);
 
   useEffect(() => {
     engineRef.current?.setPaused(paused);
