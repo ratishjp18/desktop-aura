@@ -96,7 +96,7 @@ export const SCENES: SceneMetadata[] = [
     name: 'Aurora Borealis',
     subtitle: 'Dancing northern lights in polar starlight',
     description:
-      'Shimmering emerald and violet aurora curtains rippling across a crisp polar night sky.',
+      'Shimmering emerald and violet aurora curtains rising from the glowing edge of a planet seen from orbit.',
     category: 'space',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
@@ -117,10 +117,10 @@ export const SCENES: SceneMetadata[] = [
   },
   {
     id: 'saturn-rings',
-    name: 'Ringed Planet Horizon',
-    subtitle: 'Giant ringed gas world over an alien moon',
+    name: 'Ringed Planet',
+    subtitle: 'Giant ringed gas world and its moons',
     description:
-      'A luminous ringed planet rising above a cratered moon ridge surrounded by deep-space starfields.',
+      'A luminous ringed planet and its small moons drifting in a deep-space starfield.',
     category: 'space',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',
@@ -168,7 +168,7 @@ export const SCENES: SceneMetadata[] = [
     name: 'Frozen Moon Horizon',
     subtitle: 'Giant icy world above a starlit moon',
     description:
-      'A massive cyan-banded gas giant looming over an icy alien moon ridge in crisp starlight.',
+      'A massive cyan-banded gas giant looming over the curved edge of an icy moon in crisp starlight.',
     category: 'space',
     defaultWeather: 'clear',
     recommendedTimeOfDay: 'midnight',

@@ -7,6 +7,7 @@ import type {
 } from '../shared/types';
 import { getTimePalette } from '../services/weatherMapping';
 import { sceneVertexShader, sceneFragmentShader } from './shaders/sceneShader';
+import { createNoiseTexture } from './noiseTexture';
 import { SCENE_INDEX_MAP } from './sceneIndex';
 import { rainGlassVertexShader, rainGlassFragmentShader } from './shaders/rainGlassShader';
 
@@ -24,6 +25,7 @@ export class WallpaperEngine {
   private customTexture: THREE.Texture | null = null;
   private currentCustomImagePath: string | null = null;
   private disposed = false;
+  private readonly noiseTexture = createNoiseTexture();
 
   private rafId: number | null = null;
   private lastFrameTime = 0;
@@ -106,6 +108,7 @@ export class WallpaperEngine {
         uTime: { value: 0 },
         uResolution: { value: new THREE.Vector2(1280, 720) },
         uCustomTex: { value: null },
+        uNoiseTex: { value: this.noiseTexture },
         uHasCustomTex: { value: 0 },
         uSkyTop: { value: this.currentSkyTop.clone() },
         uSkyHorizon: { value: this.currentSkyHorizon.clone() },
@@ -153,7 +156,8 @@ export class WallpaperEngine {
     this.width = Math.max(2, Math.floor(width));
     this.height = Math.max(2, Math.floor(height));
 
-    const scale = this.computeEffectiveScale();
+    // Render at the screen's real pixels, so scaled Windows displays are not blurry
+    const scale = this.computeEffectiveScale() * Math.min(2, window.devicePixelRatio || 1);
     const rw = Math.max(2, Math.floor(this.width * scale));
     const rh = Math.max(2, Math.floor(this.height * scale));
 
@@ -422,6 +426,7 @@ export class WallpaperEngine {
     }
     this.customTexture?.dispose();
     this.renderTarget.dispose();
+    this.noiseTexture.dispose();
     this.quadGeo.dispose();
     this.sceneMaterial.dispose();
     this.glassMaterial.dispose();

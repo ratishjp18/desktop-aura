@@ -121,21 +121,20 @@ export const rainGlassFragmentShader = /* glsl */ `
     return mask;
   }
 
-  // Fast 9-tap Gaussian-style glass blur
+  // Glass blur: taps spread on a spiral, so stars soften instead of repeating as a grid
   vec3 sampleBlurred(sampler2D tex, vec2 uv, float radius) {
     if (radius <= 0.0005) return texture2D(tex, uv).rgb;
+    vec2 scale = vec2(uResolution.y / max(1.0, uResolution.x), 1.0) * radius;
     vec3 sum = vec3(0.0);
-    vec2 px = vec2(radius);
-    sum += texture2D(tex, uv + vec2(-px.x, -px.y)).rgb * 0.075;
-    sum += texture2D(tex, uv + vec2(0.0, -px.y)).rgb   * 0.125;
-    sum += texture2D(tex, uv + vec2(px.x, -px.y)).rgb  * 0.075;
-    sum += texture2D(tex, uv + vec2(-px.x, 0.0)).rgb   * 0.125;
-    sum += texture2D(tex, uv).rgb                      * 0.200;
-    sum += texture2D(tex, uv + vec2(px.x, 0.0)).rgb    * 0.125;
-    sum += texture2D(tex, uv + vec2(-px.x, px.y)).rgb  * 0.075;
-    sum += texture2D(tex, uv + vec2(0.0, px.y)).rgb    * 0.125;
-    sum += texture2D(tex, uv + vec2(px.x, px.y)).rgb   * 0.075;
-    return sum;
+    float total = 0.0;
+    for (int i = 0; i < 16; i++) {
+      float f = (float(i) + 0.5) / 16.0;
+      float a = float(i) * 2.39996;
+      float w = 1.0 - 0.6 * f;
+      sum += texture2D(tex, uv + vec2(cos(a), sin(a)) * sqrt(f) * scale).rgb * w;
+      total += w;
+    }
+    return sum / total;
   }
 
   void main() {
@@ -159,7 +158,7 @@ export const rainGlassFragmentShader = /* glsl */ `
     vec2 normal = (layer1.xy + layer2.xy * 0.85) * uRefractionStrength;
 
     // Background blur: crisp inside droplets & trails, gently frosted outside
-    float glassBlur = uBlur * 0.011 * (1.0 - c * 0.95) * (1.0 - wipeMask * 0.9);
+    float glassBlur = uBlur * 0.006 * (1.0 - c * 0.95) * (1.0 - wipeMask * 0.9);
     vec2 refractedUv = clamp(vUv - normal * 0.82, vec2(0.002), vec2(0.998));
 
     // Chromatic dispersion on refracted droplet edges
