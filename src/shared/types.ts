@@ -1,31 +1,27 @@
 export type SceneId =
-  | 'rainy-metropolitan'
-  | 'cyberpunk-neon'
-  | 'misty-mountains'
-  | 'forest-cabin'
-  | 'ocean-horizon'
-  | 'cozy-apartment'
-  | 'japanese-street'
-  | 'snow-village'
-  | 'minimal-sky'
+  | 'custom-image'
   | 'aurora-borealis'
-  | 'desert-dunes'
-  | 'cherry-blossom'
   | 'cosmic-nebula'
-  | 'golden-skyline'
-  | 'storm-metropolis'
-  | 'emerald-cyber-towers'
   | 'saturn-rings'
   | 'solar-eclipse'
   | 'galaxy-spiral'
-  | 'custom-image';
+  | 'binary-sun-planet'
+  | 'ice-moon-europa'
+  | 'andromeda-core'
+  | 'black-hole-accretion'
+  | 'blood-moon-eclipse'
+  | 'quasar-jet'
+  | 'exoplanet-ring-moon'
+  | 'supernova-remnant'
+  | 'planetary-alignment'
+  | 'pulsar-magnetosphere';
 
 export interface SceneMetadata {
   id: SceneId;
   name: string;
   subtitle: string;
   description: string;
-  category: 'urban' | 'nature' | 'cozy' | 'minimal' | 'custom';
+  category: 'space' | 'custom';
   defaultWeather: WeatherCondition;
   recommendedTimeOfDay?: TimeOfDayPhase;
   accentColor: string;

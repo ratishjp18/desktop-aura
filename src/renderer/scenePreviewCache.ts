@@ -5,26 +5,22 @@ import { getTimePalette } from '../services/weatherMapping';
 import { sceneFragmentShader, sceneVertexShader } from './shaders/sceneShader';
 
 const SCENE_INDEX_MAP: Record<SceneId, number> = {
-  'rainy-metropolitan': 0,
-  'cyberpunk-neon': 1,
-  'misty-mountains': 2,
-  'forest-cabin': 3,
-  'ocean-horizon': 4,
-  'cozy-apartment': 5,
-  'japanese-street': 6,
-  'snow-village': 7,
-  'minimal-sky': 8,
   'custom-image': 9,
   'aurora-borealis': 10,
-  'desert-dunes': 11,
-  'cherry-blossom': 12,
   'cosmic-nebula': 13,
-  'golden-skyline': 14,
-  'storm-metropolis': 15,
-  'emerald-cyber-towers': 16,
   'saturn-rings': 17,
   'solar-eclipse': 18,
   'galaxy-spiral': 19,
+  'binary-sun-planet': 20,
+  'ice-moon-europa': 21,
+  'andromeda-core': 22,
+  'black-hole-accretion': 23,
+  'blood-moon-eclipse': 25,
+  'quasar-jet': 26,
+  'exoplanet-ring-moon': 27,
+  'supernova-remnant': 28,
+  'planetary-alignment': 29,
+  'pulsar-magnetosphere': 30,
 };
 
 let cachedPreviews: Record<string, string> | null = null;

@@ -31,7 +31,7 @@ export const HomeView: React.FC = () => {
   const engineRef = useRef<WallpaperEngine | null>(null);
   const [screenshotNote, setScreenshotNote] = useState<string | null>(null);
 
-  const scene = SCENE_MAP[config.activeSceneId];
+  const scene = SCENE_MAP[config.activeSceneId] ?? SCENE_MAP['galaxy-spiral'];
   const activeCondition = config.manualCondition;
 
   const handleScreenshot = async () => {

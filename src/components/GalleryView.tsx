@@ -6,31 +6,27 @@ import type { SceneId } from '../shared/types';
 import { getScenePreviewThumbnails } from '../renderer/scenePreviewCache';
 
 const SCENE_GRADIENTS: Record<SceneId, string> = {
-  'rainy-metropolitan': 'from-slate-900 via-sky-950 to-cyan-900',
-  'cyberpunk-neon': 'from-purple-950 via-fuchsia-900 to-cyan-900',
-  'misty-mountains': 'from-slate-800 via-blue-950 to-slate-900',
-  'forest-cabin': 'from-emerald-950 via-teal-950 to-amber-950',
-  'ocean-horizon': 'from-sky-900 via-cyan-800 to-slate-950',
-  'cozy-apartment': 'from-amber-950 via-orange-950 to-slate-950',
-  'japanese-street': 'from-rose-950 via-slate-900 to-cyan-950',
-  'snow-village': 'from-blue-950 via-slate-800 to-indigo-950',
-  'minimal-sky': 'from-indigo-900 via-sky-800 to-amber-700',
+  'custom-image': 'from-slate-800 via-slate-900 to-sky-950',
   'aurora-borealis': 'from-emerald-950 via-teal-900 to-purple-950',
-  'desert-dunes': 'from-amber-900 via-orange-900 to-slate-950',
-  'cherry-blossom': 'from-pink-950 via-rose-900 to-slate-950',
   'cosmic-nebula': 'from-violet-950 via-indigo-950 to-sky-950',
-  'golden-skyline': 'from-amber-900 via-orange-950 to-slate-950',
-  'storm-metropolis': 'from-slate-950 via-zinc-900 to-red-950',
-  'emerald-cyber-towers': 'from-emerald-950 via-teal-950 to-slate-950',
   'saturn-rings': 'from-slate-950 via-amber-950 to-indigo-950',
   'solar-eclipse': 'from-black via-orange-950 to-slate-950',
   'galaxy-spiral': 'from-indigo-950 via-sky-950 to-slate-950',
-  'custom-image': 'from-slate-800 via-slate-900 to-sky-950',
+  'binary-sun-planet': 'from-orange-950 via-sky-950 to-slate-950',
+  'ice-moon-europa': 'from-cyan-950 via-blue-950 to-slate-950',
+  'andromeda-core': 'from-amber-950 via-purple-950 to-slate-950',
+  'black-hole-accretion': 'from-black via-amber-950 to-slate-950',
+  'blood-moon-eclipse': 'from-rose-950 via-red-950 to-slate-950',
+  'quasar-jet': 'from-cyan-950 via-indigo-950 to-purple-950',
+  'exoplanet-ring-moon': 'from-slate-950 via-blue-950 to-amber-950',
+  'supernova-remnant': 'from-fuchsia-950 via-cyan-950 to-slate-950',
+  'planetary-alignment': 'from-indigo-950 via-slate-950 to-cyan-950',
+  'pulsar-magnetosphere': 'from-sky-950 via-violet-950 to-slate-950',
 };
 
 export const GalleryView: React.FC = () => {
   const { config, setScene, updateConfig } = useAppStore();
-  const [filter, setFilter] = useState<'all' | 'urban' | 'nature' | 'cozy' | 'minimal' | 'custom'>('all');
+  const [filter, setFilter] = useState<'all' | 'space' | 'custom'>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previews = useMemo(() => getScenePreviewThumbnails(), []);
 
@@ -94,7 +90,7 @@ export const GalleryView: React.FC = () => {
 
       {/* Category Filter Pills */}
       <div className="flex items-center gap-1.5">
-        {(['all', 'urban', 'nature', 'cozy', 'minimal', 'custom'] as const).map(
+        {(['all', 'space', 'custom'] as const).map(
           (cat) => (
             <button
               key={cat}
@@ -194,7 +190,7 @@ export const GalleryView: React.FC = () => {
               Scheduled Wallpaper Playlist
             </div>
             <div className="text-xs text-slate-400">
-              Automatically rotates through Rainy Metropolitan, Japanese Street, and Misty Mountains every 30 min
+              Automatically rotates through Spiral Galaxy, Ringed Planet, and Black Hole every 30 min
             </div>
           </div>
         </div>
